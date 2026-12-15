@@ -45,7 +45,7 @@ footer{padding:28px 12px}
 </style></head><body><header><div class="wrap"><h1>🎣 Риболовний календар</h1><p>Погода, тиск і підказки для рибалки 🇺🇦</p></div></header><div class="wrap"><nav><button data-tab="today" aria-current="page">Сьогодні</button><button data-tab="calendar">Календар</button><button data-tab="forecast">Кльов риби</button><button data-tab="stories">Історії</button><button data-tab="about">Про додаток</button></nav><main>
 <section id="today" class="panel active"><div class="card"><h2>Погода на місці риболовлі</h2><label for="place">Населений пункт або координати (широта, довгота)</label><input id="place" value="Rivne, Ukraine"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="weatherBtn">Оновити погоду</button><button id="locBtn" type="button" style="background:#eaf3fc;color:#0755a6;border:1px solid #bfd4e8">📍 Моє місце</button></div><p id="status" class="small" role="status">Завантаження…</p><div class="grid"><div class="metric">🌡️ Температура<strong id="temp">—</strong></div><div class="metric">🧭 Тиск<strong id="pressure">—</strong></div><div class="metric">💨 Вітер<strong id="wind">—</strong></div><div class="metric">🌧️ Опади<strong id="rain">—</strong></div></div><div id="nextDays" class="forecast-days" aria-live="polite"></div></div><div class="card"><h2>Сьогодні</h2><div class="grid"><div class="metric">🌙 Фаза Місяця<strong id="moon">—</strong></div><div class="metric">🎯 Загальна оцінка<strong id="overall">—</strong></div></div><p id="date"></p><p id="tip">Перевіряйте активність риби на світанку та перед заходом сонця.</p></div></section>
 <section id="calendar" class="panel"><div class="card"><h2>Календар рибалки</h2><label for="month">Оберіть місяць</label><input id="month" type="month"><div id="cal" class="day" style="margin-top:12px"></div><div id="dayDetail" class="day-detail" aria-live="polite">Оберіть день у календарі, щоб побачити підказку.</div><p class="small">Зірочки показують загальну сезонну активність, а не гарантію улову.</p></div></section>
-<section id="forecast" class="panel"><div class="card"><h2>Прогноз кльову за видами риб</h2><p class="small">Довідкова сезонна оцінка для типових умов України.</p><div id="fish" class="detail-grid"></div></div><div class="card"><h2>Порада</h2><p>Високий — варто спробувати активну ловлю; середній — змінюйте місце та приманку; низький — риба може бути пасивною.</p></div></section>
+<section id="forecast" class="panel"><section id="biteLive" class="card"><h2>🎯 Розрахунок кльову за погодою</h2><p id="biteSummary" class="small">Очікування погодних даних…</p><div class="grid"><div class="metric">📉 Зміна тиску за 3 год<strong id="pressureTrend">—</strong></div><div class="metric">🌡️ Температура<strong id="tempFactor">—</strong></div><div class="metric">💨 Вітер<strong id="windFactor">—</strong></div><div class="metric">🌧️ Опади<strong id="rainFactor">—</strong></div></div><p class="small">Орієнтовна оцінка за сезоном і погодою, не гарантія улову.</p></section><div class="card"><h2>Прогноз кльову за видами риб</h2><p class="small">Довідкова сезонна оцінка для типових умов України.</p><div id="fish" class="detail-grid"></div></div><div class="card"><h2>Порада</h2><p>Високий — варто спробувати активну ловлю; середній — змінюйте місце та приманку; низький — риба може бути пасивною.</p></div></section>
 <section id="stories" class="panel"><div class="card"><h2>Риболовні історії</h2><article class="story"><h3>Щука на ранковій зорі</h3><p>Над річкою стелився туман. Біля очерету вода раптом вибухнула сплеском — щука взяла приманку. Рибалка не поспішав і спокійно підвів рибу до підсака. Найкраща частина пригоди — світанок над водою.</p></article><article class="story"><h3>Карась після дощу</h3><p>Після літнього дощу поплавець завмер, а потім повільно пішов убік. На гачку виявився золотавий карась. Інколи достатньо тиші, терпіння й уважності.</p></article><article class="story"><h3>Сомова ніч</h3><p>Коли сонце сховалося, річка змінила голос. Рибалка перевірив снасті, обрав безпечне місце й дочекався клювання. Ніч запам’яталася зоряним небом і повагою до сили великої риби.</p></article></div></section>
 <section id="about" class="panel"><div class="card"><h2>Про додаток</h2><p>Безкоштовний український помічник рибалки. Без платних API та без OpenAI API.</p><ul><li>Погода й тиск — Open-Meteo, без ключа API.</li><li>Календар і фази Місяця — розрахунок у браузері.</li><li>Сезонні підказки для щуки, окуня, судака, коропа, карася, ляща, сома та плітки.</li><li>Риболовні історії та встановлення на телефон.</li></ul><p class="small">Прогноз кльову орієнтовний. Дотримуйтеся місцевих правил і нерестових обмежень.</p></div></section>
 </main><footer>Зроблено для українських рибалок • Риболовний календар</footer></div><script>
@@ -75,4 +75,66 @@ const originalWeather=weather;weather=async function(){let q=$('place').value.tr
 
 // Геолокація працює без ключа API; браузер запитає дозвіл користувача.
 $('locBtn')?.addEventListener('click',()=>{if(!navigator.geolocation){$('status').textContent='Цей браузер не підтримує визначення місця.';return;}$('status').textContent='Визначаю ваше місце…';navigator.geolocation.getCurrentPosition(pos=>{$('place').value=pos.coords.latitude.toFixed(5)+', '+pos.coords.longitude.toFixed(5);weather();},err=>{$('status').textContent=err.code===1?'Дозвіл на геолокацію не надано. Введіть населений пункт або координати вручну.':'Не вдалося визначити місце. Перевірте налаштування геолокації та інтернет.';},{enableHighAccuracy:false,timeout:12000,maximumAge:300000});});
+</script><script id="live-bite-v4">
+let liveWeather=null;
+function liveWeatherScore(){
+ if(!liveWeather)return {score:0,p:'немає даних',t:'немає даних',w:'немає даних',r:'немає даних'};
+ let score=0, p='стабільний', t='помірна', w='помірний', r='без опадів';
+ const d=liveWeather.dp;
+ if(d>=-1.5&&d<=1.5){score+=2;p='стабільний';}
+ else if(Math.abs(d)<=3.5){score+=1;p=d<0?'помірно падає':'помірно зростає';}
+ else{score-=1;p=d<0?'швидко падає':'швидко зростає';}
+ if(liveWeather.temp>=10&&liveWeather.temp<=22){score+=1;t='помірна';}
+ else if(liveWeather.temp<5||liveWeather.temp>27){score-=1;t='несприятлива';}
+ if(liveWeather.wind<=15)score+=1;
+ else if(liveWeather.wind>30){score-=2;w='сильний';}
+ else if(liveWeather.wind>22){score-=1;w='посилений';}
+ if(liveWeather.rain>3){score-=1;r='значні';}
+ else if(liveWeather.rain>0){r='невеликі';}
+ return {score,p,t,w,r};
+}
+function scoreFishToday(name,date){
+ const seasonal=fishInfo[name].months.includes(date.getMonth()+1)?3:1;
+ if(!liveWeather||date.toDateString()!==new Date().toDateString())return seasonal;
+ const species=({'Щука':1,'Окунь':1,'Судак':0.5,'Короп':0.5,'Карась':0.5,'Лящ':0.5,'Сом':0,'Плітка':0.5})[name]||0;
+ return Math.max(1,Math.min(5,Math.round(seasonal+liveWeatherScore().score*0.45+species)));
+}
+renderFishDetailed=function(date=new Date()){
+ const el=$('fish');if(!el)return;
+ el.innerHTML=Object.entries(fishInfo).map(([name,x])=>{
+  const n=scoreFishToday(name,date),label=n>=4?'Сприятливі умови':n===3?'Помірні умови':n===2?'Невисока активність':'Складні умови';
+  return '<article class="fish-card"><h3>🐟 '+name+'</h3><div class="rating">'+('●'.repeat(n))+('○'.repeat(5-n))+' '+label+'</div><p><b>Коли:</b> '+x.time+'</p><p><b>Снасті:</b> '+x.gear+'</p><p><b>Де шукати:</b> '+x.place+'</p><p>'+x.note+'</p></article>';
+ }).join('');
+};
+async function fetchLiveBite(lat,lon){
+ try{
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly=pressure_msl,temperature_2m,wind_speed_10m,precipitation&past_days=1&forecast_days=1&timezone=auto';
+  const response=await fetch(url);if(!response.ok)throw Error('weather');
+  const data=await response.json(),times=data.hourly.time;
+  let idx=0,best=Infinity,now=Date.now();
+  times.forEach((time,i)=>{const diff=Math.abs(new Date(time).getTime()-now);if(diff<best){best=diff;idx=i;}});
+  const old=Math.max(0,idx-3),val=(key,i)=>Number(data.hourly[key][i]);
+  liveWeather={dp:val('pressure_msl',idx)-val('pressure_msl',old),temp:val('temperature_2m',idx),wind:val('wind_speed_10m',idx),rain:val('precipitation',idx)};
+  const s=liveWeatherScore();
+  $('pressureTrend').textContent=(liveWeather.dp>0?'+':'')+liveWeather.dp.toFixed(1)+' гПа';
+  $('tempFactor').textContent=s.t;$('windFactor').textContent=s.w;$('rainFactor').textContent=s.r;
+  $('biteSummary').textContent='Тиск '+s.p+'; температура '+s.t+'; вітер '+s.w+'; опади '+s.r+'.';
+  $('overall').textContent=s.score>=3?'Сприятливі умови':s.score>=1?'Помірні умови':'Складні умови';
+  renderFishDetailed();
+ }catch(error){$('biteSummary').textContent='Не вдалося оновити погодний розрахунок. Сезонні підказки залишаються доступними.';}
+}
+const oldWeatherHandler=weather;
+weather=async function(){
+ await oldWeatherHandler();
+ const q=$('place').value.trim(),parts=q.split(',').map(x=>Number(x.trim()));
+ let lat,lon;
+ if(parts.length===2&&parts.every(Number.isFinite)){lat=parts[0];lon=parts[1];}
+ else{
+  try{const g=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=uk&format=json').then(r=>r.json());if(!g.results||!g.results.length)return;lat=g.results[0].latitude;lon=g.results[0].longitude;}
+  catch(error){return;}
+ }
+ await fetchLiveBite(lat,lon);
+};
+$('weatherBtn').onclick=weather;
+renderFishDetailed();
 </script></body></html>
