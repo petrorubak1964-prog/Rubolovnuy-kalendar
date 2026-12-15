@@ -8,8 +8,8 @@ android {
         applicationId 'com.didrubak.fishingcalendar'
         minSdk 23
         targetSdk 35
-        versionCode 2
-        versionName '1.1-icon-fix'
+        versionCode 3
+        versionName '1.2-launcher-icon-fix'
     }
 }
 dependencies {
