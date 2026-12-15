@@ -380,4 +380,15 @@ document.getElementById('recordsList').innerHTML=
 })();
 </script>
 
+
+<style id="fixed-top-navigation">
+/* Постійна верхня панель навігації під час прокручування */
+#appNavSpacer{height:0;display:block}
+nav.nav-pinned{position:fixed!important;top:0!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:min(960px,100vw)!important;max-width:100vw!important;margin:0!important;padding:9px 12px!important;background:rgba(243,247,252,.97)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 5px 18px rgba(10,42,75,.18);border-bottom:1px solid #d7e4f1;z-index:9999!important;}
+nav.nav-pinned button{flex:0 0 auto}
+@media(max-width:600px){nav.nav-pinned{padding:8px 10px!important;gap:7px!important}nav.nav-pinned button{min-height:43px;padding:9px 12px;font-size:13px}}
+</style>
+<script id="fixed-top-navigation-js">
+(()=>{const nav=document.querySelector('body > .wrap > nav');if(!nav||document.getElementById('appNavSpacer'))return;const spacer=document.createElement('div');spacer.id='appNavSpacer';nav.after(spacer);let threshold=0;const measure=()=>{if(!nav.classList.contains('nav-pinned'))threshold=nav.getBoundingClientRect().top+window.scrollY;};const update=()=>{const pin=window.scrollY>=threshold; if(pin&&!nav.classList.contains('nav-pinned')){spacer.style.height=nav.offsetHeight+'px';nav.classList.add('nav-pinned');}else if(!pin&&nav.classList.contains('nav-pinned')){nav.classList.remove('nav-pinned');spacer.style.height='0px';} };window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',()=>{if(nav.classList.contains('nav-pinned'))spacer.style.height=nav.offsetHeight+'px';else measure();update();},{passive:true});measure();update();})();
+</script>
 </body></html>
