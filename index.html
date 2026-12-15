@@ -111,8 +111,12 @@ async function fetchLiveBite(lat,lon){
   const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly=pressure_msl,temperature_2m,wind_speed_10m,precipitation&past_days=1&forecast_days=1&timezone=auto';
   const response=await fetch(url);if(!response.ok)throw Error('weather');
   const data=await response.json(),times=data.hourly.time;
-  let idx=0,best=Infinity,now=Date.now();
-  times.forEach((time,i)=>{const diff=Math.abs(new Date(time).getTime()-now);if(diff<best){best=diff;idx=i;}});
+  let idx=0,best=Infinity;
+  // Open-Meteo повертає локальний час вибраної точки без суфікса часового поясу.
+  // Порівнюємо його з поточним часом у часовому поясі самої водойми.
+  const offset=Number(data.utc_offset_seconds)||0;
+  const localNow=Date.now()+offset*1000;
+  times.forEach((time,i)=>{const diff=Math.abs(Date.parse(time.replace(' ','T')+'Z')-localNow);if(diff<best){best=diff;idx=i;}});
   const old=Math.max(0,idx-3),val=(key,i)=>Number(data.hourly[key][i]);
   liveWeather={dp:val('pressure_msl',idx)-val('pressure_msl',old),temp:val('temperature_2m',idx),wind:val('wind_speed_10m',idx),rain:val('precipitation',idx)};
   const s=liveWeatherScore();
