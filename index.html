@@ -314,4 +314,70 @@ document.getElementById('recordsList').innerHTML=
 '<div class="record-card"><b>Лин — 2,35 кг</b><p>Затока «Марина», Черкаси · 01.04.2023.</p></div>'+
 '<p class="small">Це аматорський реєстр FishMap (модерація фото та показань вагів), не державні рекорди чи IGFA. Деякі дати в базі умовні. <a href="https://fishmap.in.ua/trophies" target="_blank" rel="noopener">Джерело та фото</a>.</p>'+
 '<div class="record-card"><b>Наукове дослідження трофеїв</b><p>Стаття 2025 року узагальнює 184 заявки за 2000–2021 роки та 18 видів. Максимальні показники головня, плоскирки й білизни в українських аматорських уловах перевищували зіставні світові рекорди. Точні ваги не наведені у відкритій анотації.</p><a href="https://fsu.ua/index.php/uk/2025/1-2025-71/2025-01-004-025-novitskyi" target="_blank" rel="noopener">Наукова стаття</a></div>'+
-'<div class="record-card"><b>Світовий рекорд щуки IGFA — 25 кг</b><p>Лотар Луїс, озеро Греферн, Німеччина · 16.10.1986. Це світовий, не український рекорд.</p><a href="https://darg.gov.ua/news/12-naibilshykh-shchuk-v-istorii-svitovykh-rekordiv-igfa" target="_blank" rel="noopener">Держрибагентство</a></div>';})();</script></body></html>
+'<div class="record-card"><b>Світовий рекорд щуки IGFA — 25 кг</b><p>Лотар Луїс, озеро Греферн, Німеччина · 16.10.1986. Це світовий, не український рекорд.</p><a href="https://darg.gov.ua/news/12-naibilshykh-shchuk-v-istorii-svitovykh-rekordiv-igfa" target="_blank" rel="noopener">Держрибагентство</a></div>';})();</script>
+<style id="diagnostics-style">
+.diag-status{padding:11px;border-radius:12px;background:#edf5ff;margin:10px 0}.diag-log{font:12px ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#10243a;color:#e9f4ff;padding:12px;border-radius:12px;max-height:220px;overflow:auto}
+#diagReport{min-height:170px;font:12px ui-monospace,monospace}
+</style>
+<script id="diagnostics-feature">
+(function(){
+ const nav=document.querySelector('nav'),main=document.querySelector('main');if(!nav||!main||document.getElementById('diagnostics'))return;
+ const b=document.createElement('button');b.dataset.tab='diagnostics';b.textContent='🛠 Діагностика';nav.appendChild(b);
+ const panel=document.createElement('section');panel.id='diagnostics';panel.className='panel';
+ panel.innerHTML='<div class="card"><h2>🛠 Діагностика додатка</h2><p>Додаток автоматично записує JavaScript-помилки та збої мережевих запитів. Звіт можна передати в чат ChatGPT, щоб я допоміг знайти причину.</p><div id="diagStatus" class="diag-status">Стан: працює. Помилок поки не зафіксовано.</div><div class="grid"><div class="metric">⚠️ Помилки<strong id="diagErrors">0</strong></div><div class="metric">🌐 Мережеві збої<strong id="diagNetwork">0</strong></div><div class="metric">📱 Версія<strong id="diagVersion">—</strong></div><div class="metric">📶 Інтернет<strong id="diagOnline">—</strong></div></div><p class="small">Звіт не містить паролів. Назва населеного пункту та точні координати не додаються. Перед відправленням можна переглянути текст.</p><button id="diagMake">Оновити звіт</button> <button id="diagShare">📤 Надіслати / поділитися</button> <button id="diagCopy" style="background:#eaf3fc;color:#0755a6;border:1px solid #bfd4e8">Копіювати звіт</button><label for="diagReport">Текст звіту</label><textarea id="diagReport" rows="10" readonly></textarea><div id="diagHistory" class="diag-log">Журнал подій порожній.</div><p class="small">Натисніть «Надіслати / поділитися» та оберіть ChatGPT. Якщо його немає у списку, скопіюйте звіт і вставте його в цю розмову.</p></div>';
+ main.appendChild(panel);
+ const storeKey='fishingCalendarDiagnosticsV1',events=[];
+ function cleanMessage(s){return String(s||'').replace(/https?:\/\/\S+/g,'[посилання приховано]').slice(0,500);}
+ function add(type,message){
+  events.push({time:new Date().toISOString(),type,message:cleanMessage(message)});
+  if(events.length>40)events.shift();
+  try{sessionStorage.setItem(storeKey,JSON.stringify(events));}catch(e){}
+  update();
+ }
+ try{const old=JSON.parse(sessionStorage.getItem(storeKey)||'[]');if(Array.isArray(old))old.slice(-40).forEach(x=>events.push(x));}catch(e){}
+ window.addEventListener('error',e=>add('JS',e.message+' ('+(e.filename||'')+':'+e.lineno+')'));
+ window.addEventListener('unhandledrejection',e=>add('Promise',e.reason?.message||e.reason||'Невідома помилка Promise'));
+ const originalFetch=window.fetch.bind(window);
+ window.fetch=function(input,init){
+  const url=typeof input==='string'?input:(input?.url||'запит');
+  return originalFetch(input,init).then(res=>{
+   if(!res.ok)add('HTTP',res.status+' '+res.statusText+' — '+String(url).split('?')[0]);
+   return res;
+  }).catch(err=>{add('NETWORK',(err?.message||'Помилка мережі')+' — '+String(url).split('?')[0]);throw err;});
+ };
+ function report(){
+  const errors=events.filter(x=>x.type==='JS'||x.type==='Promise'),net=events.filter(x=>x.type==='HTTP'||x.type==='NETWORK');
+  const info={
+   app:'Риболовний календар',version:'1.2.0-diagnostics',
+   created:new Date().toISOString(),online:navigator.onLine,
+   platform:navigator.userAgent,language:navigator.language,
+   screen:screen.width+'x'+screen.height,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,
+   errorCount:errors.length,networkFailureCount:net.length,
+   events:events.slice(-30)
+  };
+  return 'ЗВІТ ДІАГНОСТИКИ — РИБОЛОВНИЙ КАЛЕНДАР\n'+JSON.stringify(info,null,2)+'\n\nПрошу проаналізувати помилки та підказати виправлення.';
+ }
+ function update(){
+  const errors=events.filter(x=>x.type==='JS'||x.type==='Promise').length,net=events.filter(x=>x.type==='HTTP'||x.type==='NETWORK').length;
+  const el=id=>document.getElementById(id);
+  if(!el('diagStatus'))return;
+  el('diagErrors').textContent=errors;el('diagNetwork').textContent=net;el('diagVersion').textContent='1.2.0';el('diagOnline').textContent=navigator.onLine?'Так':'Ні';
+  el('diagStatus').textContent=errors+net?'Зафіксовано події: '+(errors+net)+'. Створіть звіт і надішліть його.':'Стан: критичних помилок не зафіксовано.';
+  el('diagHistory').textContent=events.length?events.slice(-12).map(x=>x.time+' ['+x.type+'] '+x.message).join('\n'):'Журнал подій порожній.';
+  el('diagReport').value=report();
+ }
+ async function copy(){const value=report();try{await navigator.clipboard.writeText(value);}catch(e){const t=document.getElementById('diagReport');t.value=value;t.focus();t.select();try{document.execCommand('copy');}catch(x){}}document.getElementById('diagStatus').textContent='Звіт скопійовано (якщо Android не показав помилку копіювання). Вставте його в чат ChatGPT.';}
+ document.getElementById('diagMake').onclick=update;
+ document.getElementById('diagCopy').onclick=copy;
+ document.getElementById('diagShare').onclick=async()=>{
+  const value=report();
+  if(navigator.share){try{await navigator.share({title:'Звіт діагностики Риболовного календаря',text:value});}catch(e){if(e.name!=='AbortError')copy();}}
+  else copy();
+ };
+ window.addEventListener('online',()=>add('INFO','Інтернет-з’єднання відновлено'));
+ window.addEventListener('offline',()=>add('INFO','Інтернет-з’єднання втрачено'));
+ b.addEventListener('click',update);update();
+})();
+</script>
+
+</body></html>
