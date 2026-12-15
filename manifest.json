@@ -1,0 +1,10 @@
+{
+  "name": "Риболовний календар",
+  "short_name": "Рибокалендар",
+  "lang": "uk",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f7fc",
+  "theme_color": "#0755a6",
+  "description": "Безкоштовний риболовний календар України"
+}
