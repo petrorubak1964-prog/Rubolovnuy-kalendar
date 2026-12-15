@@ -236,4 +236,71 @@ document.getElementById('recordsList').innerHTML=
 })();
 </script>
 
+
+<style id="all-fish-forecast-css">
+#allFishRange{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+#allFishRange button{background:#e8f2fc;color:#0755a6;border:1px solid #c7d9eb}
+#allFishRange button.active{background:#ffd52a;color:#17324d}
+.af-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #dce7f2}
+.af-score{font-size:12px;font-weight:800;padding:6px 9px;border-radius:15px;background:#edf5ff;white-space:nowrap}
+</style>
+<script id="all-fish-forecast">
+(function(){
+ const atlas=document.getElementById('fishAtlas');if(!atlas)return;
+ const card=atlas.querySelector('.card');
+ const forecast=document.createElement('div');forecast.className='card';forecast.innerHTML='<h2>🎯 Кльов усіх видів риб</h2><p class="small">Погодні умови враховуються для найближчих 16 днів. На 30 днів — сезонна оцінка. Це орієнтир, не гарантія улову.</p><div id="allFishRange"><button data-n="1" class="active">1 день</button><button data-n="3">3 дні</button><button data-n="7">7 днів</button><button data-n="30">30 днів</button></div><div id="allFishForecast">Завантаження погодних даних…</div><p id="allFishUpdated" class="small"></p>';
+ atlas.insertBefore(forecast,card);
+ let period=1,weather=null;
+ const species=[
+ ['Білизна (жерех)',[4,5,6,7,8,9,10]],['Бабець європейський',[4,5,6,7,8]],['Бистрянка звичайна',[4,5,6,7,8,9]],['Білий амур',[5,6,7,8,9]],['Верховодка',[4,5,6,7,8,9]],['В’юн звичайний',[4,5,6,7,8]],['В’язь',[3,4,5,6,9,10]],['Головень',[4,5,6,7,8,9,10]],['Гольян звичайний',[4,5,6,7,8]],['Йорж звичайний',[1,2,3,10,11,12]],['Карась золотий',[4,5,6,7,8]],['Карась сріблястий',[4,5,6,7,8,9]],['Короп (сазан)',[5,6,7,8,9]],['Краснопірка',[4,5,6,7,8,9]],['Лин',[5,6,7,8]],['Лящ',[4,5,6,7,8,9,10]],['Марена',[5,6,7,8,9]],['Минь річковий',[11,12,1,2,3]],['Окунь річковий',[3,4,5,6,7,8,9,10,11]],['Окунь сонячний',[5,6,7,8]],['Плітка',[3,4,5,6,7,8,9,10]],['Плоскирка (густера)',[4,5,6,7,8,9,10]],['Рибець',[4,5,6,7,8]],['Ротань-головешка',[4,5,6,7,8,9,10]],['Сом європейський',[5,6,7,8]],['Судак',[4,5,6,7,8,9,10]],['Товстолоб білий',[6,7,8]],['Товстолоб строкатий',[6,7,8]],['Чехоня',[5,6,7,8,9]],['Синець',[4,5,6,7,8,9]],['Стерлядь',[4,5,6,7]],['Осетер руський',[4,5,6,7]],['Білуга',[4,5,6,7]],['Севрюга',[4,5,6,7]],['Вугор європейський',[5,6,7,8]],['Форель струмкова',[3,4,5,9,10]],['Харіус європейський',[4,5,6,9,10]],['Головатиця (лосось дунайський)',[4,5,6,9,10]],['Підуст',[4,5,6,7,8,9]],['Пічкур',[4,5,6,7,8,9]],['Щука',[3,4,5,6,9,10,11]],['Клепець',[4,5,6,7,8]],['Чіп звичайний',[4,5,6,7,8]],['Берш',[4,5,6,7,8,9,10]]
+ ];
+ const protectedNames=['Бабець європейський','В’юн звичайний','Карась золотий','Марена','Рибець','Стерлядь','Осетер руський','Білуга','Севрюга','Вугор європейський','Харіус європейський','Головатиця (лосось дунайський)','Чіп звичайний'];
+ const $=id=>document.getElementById(id);
+ function rate(item,date,w){
+  const [name,months]=item;let s=months.includes(date.getMonth()+1)?3:1;
+  if(w&&!protectedNames.includes(name)){
+   const t=(Number(w.temperature_2m_min)+Number(w.temperature_2m_max))/2;
+   const wind=Number(w.wind_speed_10m_max)||0,rain=Number(w.precipitation_probability_max)||0;
+   if(t>=9&&t<=23)s++;else if(t<1||t>29)s--;
+   if(wind<=18)s++;else if(wind>32)s--;
+   if(rain>85)s--;
+  }
+  return Math.max(1,Math.min(5,Math.round(s)));
+ }
+ const label=n=>n>=4?'Добрий':n===3?'Середній':n===2?'Слабкий':'Низький';
+ function dateAt(i){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);return d;}
+ function render(){
+  const box=$('allFishForecast');if(!box)return;
+  let html='';
+  for(let day=0;day<period;day++){
+   const d=dateAt(day),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+   const ix=weather?.daily?.time?.indexOf(key)??-1;
+   const w=ix>=0?{temperature_2m_min:weather.daily.temperature_2m_min[ix],temperature_2m_max:weather.daily.temperature_2m_max[ix],wind_speed_10m_max:weather.daily.wind_speed_10m_max[ix],precipitation_probability_max:weather.daily.precipitation_probability_max?.[ix]??0}:null;
+   const sorted=species.map(x=>({name:x[0],n:rate(x,d,period<=7?w:null),protected:protectedNames.includes(x[0])})).sort((a,b)=>b.n-a.n);
+   html+='<div class="atlas-card"><b>'+d.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'})+'</b>';
+   if(w)html+='<p class="small">'+Math.round(w.temperature_2m_min)+'…'+Math.round(w.temperature_2m_max)+'°C · вітер '+Math.round(w.wind_speed_10m_max)+' км/год · опади '+w.precipitation_probability_max+'%</p>';
+   else html+='<p class="small">'+(period===30?'Сезонна оцінка, без довгострокового прогнозу погоди':'Погодні дані на цей день недоступні; сезонна оцінка')+'</p>';
+   html+=sorted.map(x=>'<div class="af-row"><span>'+x.name+(x.protected?' <small>⚠ охоронний вид</small>':'')+'</span><span class="af-score">'+label(x.n)+' · '+x.n+'/5</span></div>').join('');
+   html+='</div>';
+  }
+  box.innerHTML=html;
+  $('allFishUpdated').textContent=weather?'Дані Open-Meteo отримано: '+new Date().toLocaleString('uk-UA'):'Погодні дані не завантажено; показані сезонні оцінки.';
+ }
+ async function load(){
+  try{
+   const q=(document.getElementById('place')?.value||'Rivne, Ukraine').trim();let lat,lon;
+   const parts=q.split(',').map(x=>Number(x.trim()));
+   if(parts.length===2&&parts.every(Number.isFinite)){lat=parts[0];lon=parts[1];}
+   else{const g=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=uk&format=json').then(r=>r.json());if(!g.results?.length)throw Error('place');lat=g.results[0].latitude;lon=g.results[0].longitude;}
+   const u='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&daily=temperature_2m_min,temperature_2m_max,wind_speed_10m_max,precipitation_probability_max&forecast_days=16&timezone=auto';
+   const res=await fetch(u,{cache:'no-store'});if(!res.ok)throw Error('weather');weather=await res.json();render();
+  }catch(e){weather=null;render();}
+ }
+ $('allFishRange').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{period=Number(b.dataset.n);$('allFishRange').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();if(period<=7&&!weather)load();}));
+ document.getElementById('weatherBtn')?.addEventListener('click',()=>setTimeout(load,1200));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+ load();setInterval(load,6*60*60*1000);
+})();
+</script>
+
 </body></html>
