@@ -243,7 +243,7 @@ async function loadPhotos(root){
    if(!photoCache[latin]){
     const r=await fetch('https://api.inaturalist.org/v1/taxa?q='+encodeURIComponent(latin)+'&rank=species&per_page=1',{cache:'force-cache'});
     if(!r.ok)throw Error('photo');
-    const j=await r.json();photoCache[latin]=j.results?.[0]?.default_photo?.medium_url||null;
+    const j=await r.json();const exact=j.results?.find(t=>String(t.name||'').toLowerCase()===String(latin).toLowerCase());photoCache[latin]=exact?.default_photo?.medium_url||null;
    }
    if(photoCache[latin]){img.src=photoCache[latin];img.onload=()=>img.classList.add('ready');img.onerror=()=>{img.closest('.fish-photo-wrap')?.classList.add('photo-missing');};}
    else img.closest('.fish-photo-wrap')?.classList.add('photo-missing');
@@ -472,6 +472,48 @@ nav.nav-pinned button{flex:0 0 auto}
   });
   panel.scrollIntoView({behavior:'smooth',block:'start'});
  });
+})();
+</script>
+
+
+<script id="legal-stories-v1">
+(function(){
+ const nav=document.querySelector('nav'),main=document.querySelector('main');
+ if(!nav||!main||document.getElementById('legalFishing'))return;
+ const btn=document.createElement('button');btn.dataset.tab='legalFishing';btn.textContent='⚖️ Норми вилову';nav.insertBefore(btn,nav.querySelector('[data-tab="about"]'));
+ const panel=document.createElement('section');panel.id='legalFishing';panel.className='panel';
+ panel.innerHTML='<div class="card"><h2>⚖️ Законні розміри та норми вилову</h2><p class="small">Довідник за Правилами любительського рибальства, наказ Мінагрополітики №700 із чинними змінами. Оберіть тип водойми.</p><label for="legalRegion">Водойма</label><select id="legalRegion" style="width:100%;padding:12px;border:1px solid #b9cce0;border-radius:10px;font:inherit"><option value="other">Інші внутрішні водойми України (зокрема річки та озера Рівненщини)</option><option value="dnipro">Дніпровські водосховища</option></select><label for="legalSearch">Пошук виду риби</label><input id="legalSearch" placeholder="Наприклад, щука, плітка, короп"><div id="legalRows"></div><div class="story"><b>Добова норма</b><p>Для більшості дозволених видів риб — до 3 кг сумарно та ще одна особина, яка відповідає мінімальному розміру. Для верховодки, атерини, карликового американського сома, ротаня-головешки, сонячного окуня, тюльки та чебачка амурського кількісна добова норма не встановлена.</p></div><p class="small">«Не встановлено» означає, що в таблиці правил немає мінімального розміру для цього виду, а не що можна ловити будь-яку рибу: охоронювані види, сезонні заборони, місця та способи лову мають окремі обмеження.</p><p class="small">Довжину риби вимірюють від вершини рила (із закритим ротом) до початку середніх променів хвостового плавника. Недорозмірну рибу потрібно негайно випустити.</p><p class="small">Джерела: <a href="https://zakon.rada.gov.ua/laws/show/z1412-22#Text" target="_blank" rel="noopener">Правила №700 на сайті Верховної Ради</a> · <a href="https://darg.gov.ua/news/malyi-rozmir-velyki-shtrafy-shcho-varto-znaty-rybalkam-pro-minimalno-dozvoleni-rozmiry-vodnykh-bioresursiv-dlia-vylovu" target="_blank" rel="noopener">Пояснення Держрибагентства (2026)</a>.</p></div>';
+ main.insertBefore(panel,document.getElementById('about'));
+ const rows=[
+ ['Білизна (жерех)',30,30],['Білий амур',60,40],['Головень',24,24],['Лин',20,20],['Лящ',35,30],['Плітка звичайна',18,null],['Рибець звичайний',20,20],['Сазан (короп)',35,30],['Синець',22,22],['Сом європейський',80,80],['Судак звичайний',42,42],['Товстолобики',60,40],['Форель струмкова',null,20],['Чехоня',24,24],['Щука звичайна',50,50],['Верховодка',null,null],['Окунь річковий',null,null],['Карась сріблястий',null,null],['Краснопірка',null,null],['Йорж звичайний',null,null]
+ ];
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function draw(){
+  const region=document.getElementById('legalRegion').value,q=document.getElementById('legalSearch').value.trim().toLocaleLowerCase('uk');
+  const found=rows.filter(r=>r[0].toLocaleLowerCase('uk').includes(q));
+  document.getElementById('legalRows').innerHTML=found.map(r=>{const v=region==='dnipro'?r[1]:r[2];return '<div class="fish"><b>'+esc(r[0])+'</b><span class="level">'+(v===null?'Не встановлено':v+' см і більше')+'</span></div>';}).join('')||'<p>Вид не знайдено.</p>';
+ }
+ document.getElementById('legalRegion').addEventListener('change',draw);document.getElementById('legalSearch').addEventListener('input',draw);draw();
+ const extraStories=[
+ ['Легенда про золоту рибу Дніпра','Старі рибалки розповідали про золоту рибу, яка з’являлася лише на тихій воді перед світанком. Хто бачив її — мав цілий рік поважати річку й не брати зайвого.','Народна оповідь, художня легенда, не історичний факт.'],
+ ['Легенда про русалчин вир','У поліських переказах глибокі річкові вири вважали місцем, де вода ховає свої таємниці. Рибалки обходили такі місця в туман і не виходили на воду без потреби.','Легенда Полісся у вільному переказі; не навігаційна порада.'],
+ ['Легенда про щуку-довгожительку','Казали, що стара щука пам’ятає всі повені й знає кожну затоку. Вона нібито змінює колір води навколо себе, коли наближається негода.','Казкова вигадка; у природі щука не передбачає погоду магічним способом.'],
+ ['Легенда про сомову яму','На берегах великих річок переповідали історії про сома-охоронця глибокої ями. Він не терпів сміття й шуму, а спокійним рибалкам дарував незабутню зустріч.','Рибальський фольклор, а не підтверджений факт.'],
+ ['Легенда про місячну доріжку','Коли місяць прокладав срібну стежку по воді, старі рибалки загадували бажання й відпускали першу спійману рибу. Так вони дякували водоймі за щедрість.','Художня легенда про бережливе ставлення до природи.'],
+ ['Пригода на Горині','На світанку біля тихої заводі Горині рибалка помітив кола малька. Він змінив напрям закидання, зробив паузу — і на поверхні промайнула щука. Найбільшим трофеєм того дня став світанок над річкою.','Навчальна художня історія: спостерігайте за мальком і не забувайте про правила та безпеку.'],
+ ['Плітка перед дощем','У прозорій заводі зібралася зграйка плітки. Поплавець ледь здригався, а рибалка помітив, як риба змінила горизонт після посилення вітру.','Спостереження в оповіді; поведінка риби залежить від багатьох умов.'],
+ ['Зимовий окунь','Крига ще тримала затоку, але рибалка перевірив її міцність і не виходив на небезпечну ділянку. Окунь знайшовся біля підводної бровки.','Нагадування: не виходьте на тонку або неперевірену кригу.'],
+ ['Карась і латаття','У спекотний полудень рибалка помітив бульбашки між лататтям. Він тихо подав легку оснастку на край вікна й дочекався обережного клювання.','Урок: тиша та точна подача часто важливіші за важкі снасті.'],
+ ['Старий човен і зорі','Після невдалого дня рибалка причалив до берега, прибрав волосінь і сміття, а над річкою вже сходили зорі. Він зрозумів, що добрий рибалка залишає місце чистішим, ніж знайшов.','Урок: забирайте сміття й не залишайте снасті у водоймі.']
+ ];
+ const storiesPanel=document.getElementById('stories');
+ if(storiesPanel){
+  const card=storiesPanel.querySelector('.card');
+  const extra=document.createElement('div');extra.className='card';extra.innerHTML='<h2>📚 Більше історій і легенд</h2><p class="small">Легенди позначені окремо від пізнавальних історій: це фольклорні або художні оповіді, а не документальні факти.</p>'+extraStories.map(x=>'<article class="story"><h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p><b>'+esc(x[2])+'</b></article>').join('');
+  storiesPanel.appendChild(extra);
+ }
+ const fishStory=document.getElementById('fishStory');
+ if(fishStory){fishStory.insertAdjacentHTML('beforeend','<h3>Ще оповіді</h3>'+extraStories.slice(0,5).map(x=>'<article class="story"><h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p><b>'+esc(x[2])+'</b></article>').join(''));}
 })();
 </script>
 
