@@ -125,7 +125,7 @@ async function fetchLiveBite(lat,lon){
   $('biteSummary').textContent='Тиск '+s.p+'; температура '+s.t+'; вітер '+s.w+'; опади '+s.r+'.';
   $('overall').textContent=s.score>=3?'Сприятливі умови':s.score>=1?'Помірні умови':'Складні умови';
   renderFishDetailed();
- }catch(error){$('biteSummary').textContent='Не вдалося оновити погодний розрахунок. Сезонні підказки залишаються доступними.';}
+ }catch(error){$('pressureTrend').textContent='—';$('tempFactor').textContent='—';$('windFactor').textContent='—';$('rainFactor').textContent='—';$('biteSummary').textContent='Не вдалося оновити погодний розрахунок. Перевірте інтернет або населений пункт; сезонні підказки залишаються доступними.';renderFishDetailed();}
 }
 const oldWeatherHandler=weather;
 weather=async function(){
@@ -141,6 +141,9 @@ weather=async function(){
 };
 $('weatherBtn').onclick=weather;
 renderFishDetailed();
+// Initialisation after every feature module has been registered: the first page load
+// must calculate bite conditions too, not only a manual weather-button tap.
+window.addEventListener('load',()=>{weather();},{once:true});
 </script>
 <style id="fish-atlas-style">
 #atlasSearch{margin:10px 0}#atlasGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
