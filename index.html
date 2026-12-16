@@ -233,20 +233,64 @@ const stories=[
 ['День без трофея','Улову не було, зате рибалка побачив зимородка, чисту воду й сліди бобра на березі. Повернувся додому з новими спостереженнями.','Урок: риболовля — це ще й знайомство з природою.']
 ];
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function photoMarkup(name,latin){return '<div class="fish-photo-wrap"><img class="fish-photo" loading="lazy" alt="Фото: '+esc(name)+'" data-fish-photo="'+esc(latin)+'"><span class="fish-photo-caption">Фото '+esc(name)+'</span></div>';}
+const photoCache={};
+async function loadPhotos(root){
+ const imgs=[...(root||document).querySelectorAll('img[data-fish-photo]:not([data-loaded])')];
+ await Promise.all(imgs.map(async img=>{
+  const latin=img.dataset.fishPhoto;img.dataset.loaded='1';
+  try{
+   if(!photoCache[latin]){
+    const r=await fetch('https://api.inaturalist.org/v1/taxa?q='+encodeURIComponent(latin)+'&rank=species&per_page=1',{cache:'force-cache'});
+    if(!r.ok)throw Error('photo');
+    const j=await r.json();photoCache[latin]=j.results?.[0]?.default_photo?.medium_url||null;
+   }
+   if(photoCache[latin]){img.src=photoCache[latin];img.onload=()=>img.classList.add('ready');img.onerror=()=>{img.closest('.fish-photo-wrap')?.classList.add('photo-missing');};}
+   else img.closest('.fish-photo-wrap')?.classList.add('photo-missing');
+  }catch(e){img.closest('.fish-photo-wrap')?.classList.add('photo-missing');}
+ }));
+}
+function gearAdvice(x){
+ const n=x[0],latin=x[1];
+ if(/стерлядь|осетер|білуга|севрюга|вугор|харіус|головатиця|бабець|в’юн|чіп звичайний/i.test(n)||/Не ловити|не рекомендується/i.test(x[4]))return {lures:'Не рекомендується цілеспрямовано ловити. Спершу перевірте охоронний статус і чинні правила для водойми.',gear:'Не готувати снасті для вилову; спостерігайте й фотографуйте без контакту з рибою.',method:'Якщо випадково спіймали охоронюваний вид — обережно й швидко відпустіть у воду, якщо це дозволено правилами.'};
+ if(/Щука|Судак|Берш|Окунь|Сом|Білизна|жерех|Минь|Форель|Головень|Ротань/i.test(n)){
+  let l=/Щука/.test(n)?'Силікон 8–15 см, воблери, коливні та обертові блешні; для щуки — повідець від зрізу зубами.':/Судак|Берш/.test(n)?'Віброхвости й твістери 5–12 см, поролонова рибка, вузькі воблери; джигові приманки.':/Сом/.test(n)?'Великі силіконові приманки, воблери, великі живі/натуральні наживки лише там, де це дозволено.':/Окунь|Ротань/.test(n)?'Мікроджиг 2–7 см, невеликі обертові блешні, воблери-кренки, черв’як.':/Форель/.test(n)?'Малі воблери, блешні 2–5 г, мушки; використовуйте безбороді гачки там, де це доречно.':/Головень/.test(n)?'Малі воблери-кренки, поверхневі приманки, невеликі блешні, імітації комах.':'Невеликі обертові/коливні блешні, воблери та силікон; підбирайте розмір під малька.';
+  return {lures:l,gear:/Сом/.test(n)?'Потужне вудилище й котушка з надійним фрикціоном, міцний шнур, міцні гачки та безпечний підсак.':/Щука/.test(n)?'Спінінг середнього або середньо-важкого класу, котушка 2500–4000, шнур приблизно PE 0.8–1.5, металевий/титановий повідець.': 'Спінінг легкого/середнього класу, котушка 2000–3000, шнур PE 0.4–1.0 або монофіл, повідець за умовами водойми.',method:'Обловлюйте бровки, корчі, перекати й межі рослинності. Чергуйте рівномірну проводку, паузи та ступінчасту проводку; підбирайте вагу під глибину й течію.'};
+ }
+ if(/Короп|амур|Товстолоб/i.test(n))return {lures:'Короп/амур: кукурудза, бойли, пелетс, тигровий горіх і рослинні насадки. Товстолоб: спеціалізований планктонний монтаж.',gear:'Фідер або коропове вудилище 3–3,6 м, котушка з байтранером або плавним фрикціоном, основна волосінь 0,28–0,35 мм, надійний повідець і відповідний гачок. Для товстолоба — спеціалізований монтаж.',method:'Шукайте бровки, тверді плями дна й межі рослинності. Прикормлюйте помірно та тримайте одну дистанцію.'};
+ if(/Лящ|Плоскирка|Плітка|Карась|Лин|Краснопірка|Верховодка|Йорж|Пічкур|Підуст|Синець|Клепець|Чехоня|В’язь|Марена|Бистрянка/i.test(n))return {lures:'Опариш, мотиль, черв’як, кукурудза, перловка або тісто — підбирайте насадку за сезоном і водоймою.',gear:'Поплавцеве вудилище 4–6 м для берега або легкий фідер 2,7–3,6 м; котушка 2000–3000, тонка волосінь 0,14–0,22 мм, повідець тонший за основну жилку. Для течії — годівниця відповідної ваги.',method:'Починайте з глибини та рельєфу: бровка, край трави, тихий приямок. Невелика точкова прикормка й делікатна оснастка часто кращі за грубу снасть.'};
+ return {lures:x[4],gear:'Легка або середня снасть відповідно до розміру риби; гачок і діаметр волосіні добирайте під розмір насадки та силу течії.',method:'Шукайте природні укриття й кормові ділянки; спостерігайте за поведінкою риби та не залишайте снасті у воді без нагляду.'};
+}
 function renderAtlas(){
  const q=(document.getElementById('atlasSearch').value||'').toLocaleLowerCase('uk');
  const arr=fish.filter(x=>x.join(' ').toLocaleLowerCase('uk').includes(q));
- document.getElementById('atlasGrid').innerHTML=arr.map(x=>'<article class="atlas-card"><h3>'+esc(x[0])+'</h3><span class="atlas-tag">'+esc(x[5])+'</span><p><i>'+esc(x[1])+'</i></p><p><b>Де водиться:</b> '+esc(x[2])+'</p><p><b>Де шукати:</b> '+esc(x[3])+'</p><p><b>Насадки й снасті:</b> '+esc(x[4])+'</p><p>'+esc(x[6])+'</p></article>').join('')||'<p>За цим запитом рибу не знайдено.</p>';
+ document.getElementById('atlasGrid').innerHTML=arr.map(x=>{const g=gearAdvice(x);return '<article class="atlas-card">'+photoMarkup(x[0],x[1])+'<h3>'+esc(x[0])+'</h3><span class="atlas-tag">'+esc(x[5])+'</span><p><i>'+esc(x[1])+'</i></p><p><b>Де водиться:</b> '+esc(x[2])+'</p><p><b>Де шукати:</b> '+esc(x[3])+'</p><p><b>Приманки та наживки:</b> '+esc(g.lures)+'</p><p><b>Рекомендовані снасті:</b> '+esc(g.gear)+'</p><p><b>Тактика ловлі:</b> '+esc(g.method)+'</p><p>'+esc(x[6])+'</p></article>';}).join('')||'<p>За цим запитом рибу не знайдено.</p>';
+ loadPhotos(document.getElementById('atlasGrid'));
 }
 document.getElementById('atlasSearch').addEventListener('input',renderAtlas);renderAtlas();
 const day=Math.floor(Date.now()/86400000),story=stories[((day%stories.length)+stories.length)%stories.length];
 document.getElementById('fishStory').innerHTML='<div class="story"><h3>'+esc(story[0])+'</h3><p>'+esc(story[1])+'</p><b>'+esc(story[2])+'</b></div><p class="small">Добірка оновлюється автоматично за календарною датою на пристрої.</p>';
 document.getElementById('recordsList').innerHTML=
+photoMarkup('Щука','Esox lucius')+
+photoMarkup('Сом європейський','Silurus glanis')+
+photoMarkup('Короп','Cyprinus carpio')+
+photoMarkup('Білий амур','Ctenopharyngodon idella')+
+photoMarkup('Судак','Sander lucioperca')+
+photoMarkup('Лящ','Abramis brama')+
+photoMarkup('Лин','Tinca tinca')+
 '<div class="record-card"><b>Наукове дослідження трофейних уловів України (2000–2021)</b><p>Узагальнено 184 заявки конкурсу «Риболовні рекорди Придніпров’я» та матеріали щодо 18 видів: амур, головень, білизна, карась сріблястий, короп, лин, товстолобики, краснопірка, плоскирка, сом, судак, щука, окунь, йорж, лящ, плітка й верховодка. Автори зазначають, що максимальні показники головня, плоскирки й білизни в українських аматорських уловах перевищили зіставні офіційні світові рекорди. У відкритій анотації точні ваги й місця кожного улову не наведені — тому не вигадуємо їх.</p><p><a href="https://fsu.ua/index.php/uk/2025/1-2025-71/2025-01-004-025-novitskyi" target="_blank" rel="noopener">Наукова публікація (2025)</a></p></div>'+
 '<div class="record-card"><b>Щука — світовий орієнтир IGFA</b><p>IGFA All-Tackle: 25 кг, рибалка Lothar Louis, озеро Greferner, Німеччина, 16 жовтня 1986 року. Це світовий, а не український рекорд.</p><p><a href="https://darg.gov.ua/news/12-naibilshykh-shchuk-v-istorii-svitovykh-rekordiv-igfa" target="_blank" rel="noopener">Держрибагентство: огляд рекордів щуки</a></p></div>'+
 '<div class="record-card"><b>Трофеї рибалок України — громадський реєстр</b><p>На FishMap публікуються аматорські трофеї з фото та показаннями вагів. Це корисні записи спільноти, але їх не слід автоматично вважати державними або IGFA-рекордами.</p><p><a href="https://fishmap.in.ua/trophies" target="_blank" rel="noopener">Переглянути трофеї та водойми</a></p></div>';
 })();
 </script>
+<style id="fish-atlas-photo-style">
+.fish-photo-wrap{position:relative;display:block;width:100%;height:190px;margin:8px 0 12px;border-radius:13px;overflow:hidden;background:linear-gradient(135deg,#d9ecf8,#b8d9e8);border:1px solid #c6d9e8}
+.fish-photo{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}
+.fish-photo.ready{opacity:1}
+.fish-photo-caption{position:absolute;left:8px;bottom:7px;padding:4px 8px;border-radius:8px;background:#102b45cc;color:white;font-size:12px}
+.fish-photo-wrap.photo-missing:after{content:'Фото тимчасово недоступне';position:absolute;inset:0;display:grid;place-items:center;color:#24425a;font-size:13px;font-weight:600}
+#recordsList .fish-photo-wrap{height:135px}
+</style>
 
 
 <style id="all-fish-forecast-css">
