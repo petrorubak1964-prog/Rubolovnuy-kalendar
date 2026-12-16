@@ -108,24 +108,32 @@ renderFishDetailed=function(date=new Date()){
 };
 async function fetchLiveBite(lat,lon){
  try{
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly=pressure_msl,temperature_2m,wind_speed_10m,precipitation&past_days=1&forecast_days=1&timezone=auto';
-  const response=await fetch(url);if(!response.ok)throw Error('weather');
-  const data=await response.json(),times=data.hourly.time;
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly=pressure_msl,temperature_2m,wind_speed_10m,precipitation&past_days=1&forecast_days=1&timezone=auto&wind_speed_unit=kmh';
+  const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);
+  const data=await response.json(),h=data.hourly;
+  if(!h||!Array.isArray(h.time)||!h.time.length)throw Error('Сервіс не повернув погодинні дані');
   let idx=0,best=Infinity;
-  // Open-Meteo повертає локальний час вибраної точки без суфікса часового поясу.
-  // Порівнюємо його з поточним часом у часовому поясі самої водойми.
-  const offset=Number(data.utc_offset_seconds)||0;
-  const localNow=Date.now()+offset*1000;
-  times.forEach((time,i)=>{const diff=Math.abs(Date.parse(time.replace(' ','T')+'Z')-localNow);if(diff<best){best=diff;idx=i;}});
-  const old=Math.max(0,idx-3),val=(key,i)=>Number(data.hourly[key][i]);
+  // Час у відповіді Open-Meteo — місцевий час водойми без суфікса часового поясу.
+  const offset=Number(data.utc_offset_seconds)||0,localNow=Date.now()+offset*1000;
+  h.time.forEach((time,i)=>{const diff=Math.abs(Date.parse(time.replace(' ','T')+'Z')-localNow);if(diff<best){best=diff;idx=i;}});
+  const old=Math.max(0,idx-3),val=(key,i)=>{const n=Number(h[key]?.[i]);if(!Number.isFinite(n))throw Error('Немає показника '+key);return n;};
   liveWeather={dp:val('pressure_msl',idx)-val('pressure_msl',old),temp:val('temperature_2m',idx),wind:val('wind_speed_10m',idx),rain:val('precipitation',idx)};
-  const s=liveWeatherScore();
-  $('pressureTrend').textContent=(liveWeather.dp>0?'+':'')+liveWeather.dp.toFixed(1)+' гПа';
-  $('tempFactor').textContent=s.t;$('windFactor').textContent=s.w;$('rainFactor').textContent=s.r;
-  $('biteSummary').textContent='Тиск '+s.p+'; температура '+s.t+'; вітер '+s.w+'; опади '+s.r+'.';
+  const s=liveWeatherScore(),fmt=n=>n.toFixed(1);
+  $('pressureTrend').textContent=(liveWeather.dp>0?'+':'')+fmt(liveWeather.dp)+' гПа · '+s.p;
+  $('tempFactor').textContent=fmt(liveWeather.temp)+' °C · '+s.t;
+  $('windFactor').textContent=fmt(liveWeather.wind)+' км/год · '+s.w;
+  $('rainFactor').textContent=fmt(liveWeather.rain)+' мм/год · '+s.r;
+  $('biteSummary').textContent='Погодні дані оновлено: тиск '+s.p+'; температура '+fmt(liveWeather.temp)+' °C; вітер '+fmt(liveWeather.wind)+' км/год; опади '+fmt(liveWeather.rain)+' мм за годину.';
   $('overall').textContent=s.score>=3?'Сприятливі умови':s.score>=1?'Помірні умови':'Складні умови';
+  const status=$('status');if(status)status.textContent+=' • Показники кльову оновлено';
   renderFishDetailed();
- }catch(error){$('pressureTrend').textContent='—';$('tempFactor').textContent='—';$('windFactor').textContent='—';$('rainFactor').textContent='—';$('biteSummary').textContent='Не вдалося оновити погодний розрахунок. Перевірте інтернет або населений пункт; сезонні підказки залишаються доступними.';renderFishDetailed();}
+ }catch(error){
+  liveWeather=null;
+  $('pressureTrend').textContent='Немає даних';$('tempFactor').textContent='Немає даних';$('windFactor').textContent='Немає даних';$('rainFactor').textContent='Немає даних';
+  $('biteSummary').textContent='Не вдалося отримати погодинні дані: '+(error?.message||'невідома помилка')+'. Натисніть «Оновити погоду» та перевірте назву населеного пункту й інтернет.';
+  const status=$('status');if(status)status.textContent='Поточну погоду завантажено окремо; погодинні дані для розрахунку кльову недоступні.';
+  renderFishDetailed();
+ }
 }
 const oldWeatherHandler=weather;
 weather=async function(){
@@ -134,8 +142,8 @@ weather=async function(){
  let lat,lon;
  if(parts.length===2&&parts.every(Number.isFinite)){lat=parts[0];lon=parts[1];}
  else{
-  try{const g=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=uk&format=json').then(r=>r.json());if(!g.results||!g.results.length)return;lat=g.results[0].latitude;lon=g.results[0].longitude;}
-  catch(error){return;}
+  try{const gr=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=uk&format=json',{cache:'no-store'});if(!gr.ok)throw Error('HTTP '+gr.status);const g=await gr.json();if(!g.results||!g.results.length)throw Error('Населений пункт не знайдено');lat=g.results[0].latitude;lon=g.results[0].longitude;}
+  catch(error){liveWeather=null;$('pressureTrend').textContent='Немає даних';$('tempFactor').textContent='Немає даних';$('windFactor').textContent='Немає даних';$('rainFactor').textContent='Немає даних';$('biteSummary').textContent='Не вдалося визначити місце: '+(error?.message||'помилка геокодування');renderFishDetailed();return;}
  }
  await fetchLiveBite(lat,lon);
 };
