@@ -601,12 +601,38 @@ nav.nav-pinned button{flex:0 0 auto}
   {n:'Бармацький став',t:'Ставок',f:'карась, короп, плітка',d:'Водойма в околицях Рівного. Зручний варіант для локального виїзду; перевіряйте доступ до берега й актуальні умови риболовлі.',q:'Бармацький став Рівне Шпанів'}
  ];
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const bait={
+  'щука':'Спінінг: силікон 8–12 см, блешня або воблер; живець — лише там, де це дозволено.',
+  'окунь':'Мікроджиг 2–5 см, невеликі обертові блешні; поплавець із черв’яком.',
+  'судак':'Джиг із вузьким силіконом, поролонова рибка; шукайте тверде дно та бровки.',
+  'короп':'Кукурудза, бойли, пелетс або тісто; фідер чи коропове оснащення.',
+  'карась':'Черв’як, опариш, перловка або тісто; поплавцева вудка чи легкий фідер.',
+  'лящ':'Опариш, черв’як, мотиль або рослинна насадка; фідер із годівницею.',
+  'сом':'Великий черв’як або інша дозволена насадка; міцне донне оснащення. Дотримуйтеся нічних обмежень.',
+  'плітка':'Опариш, мотиль, хліб або перловка; легкий поплавець чи фідер.',
+  'густера':'Опариш, мотиль або черв’як; легкий фідер.',
+  'жерех':'Далекобійні блешні та воблери; обловлюйте швидку течію й перекати.',
+  'головень':'Невеликі воблери, хлібна скоринка, черв’як або комахи.',
+  'білизна':'Вузькі коливні блешні та невеликі воблери на течії.',
+  'лин':'Черв’як, опариш або кукурудза біля водної рослинності.',
+  'краснопірка':'Опариш, хліб, кукурудза; поплавцева вудка біля очерету.',
+  'верховодка':'Опариш або дрібна хлібна насадка на легку поплавцеву снасть.',
+  'білий амур':'Рослинні насадки, кукурудза або спеціальні бойли; перевіряйте місцеві правила.'
+ };
+ function norm(v){return String(v||'').toLocaleLowerCase('uk-UA').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[’'\u2019-]/g,' ').replace(/[^\\p{L}\\p{N} ]/gu,' ').replace(/\\s+/g,' ').trim();}
  function draw(){
-  const type=document.getElementById('rvType').value,q=document.getElementById('rvSearch').value.trim().toLocaleLowerCase('uk');
-  const list=places.filter(p=>(type==='all'||p.t===type)&&[p.n,p.t,p.f,p.d].join(' ').toLocaleLowerCase('uk').includes(q));
-  document.getElementById('rvPlaces').innerHTML=list.map(p=>{const ph=photos[p.n];return '<article class="fish-card">'+(ph?'<img src="'+ph[0]+'" alt="Фото: '+esc(p.n)+'" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:180px;object-fit:cover;border-radius:12px;margin-bottom:10px" onerror="this.style.display=\'none\'"><p class="small">'+esc(ph[1])+'</p>':'<div class="small">Фото місця уточнюється</div>')+'<h3>'+esc(p.n)+'</h3><p><b>Тип:</b> '+esc(p.t)+'</p><p><b>Перспективні види:</b> '+esc(p.f)+'</p><p>'+esc(p.d)+'</p><p><a href="https://www.openstreetmap.org/search?query='+encodeURIComponent(p.q)+'" target="_blank" rel="noopener">📍 На карті OpenStreetMap ↗</a></p></article>';}).join('')||'<p>За вашим запитом місць не знайдено.</p>';
+  const type=document.getElementById('rvType').value,raw=document.getElementById('rvSearch').value,query=norm(raw);
+  const list=places.filter(p=>(type==='all'||p.t===type)&&(!query||norm([p.n,p.t,p.f,p.d,p.q].join(' ')).includes(query)));
+  const html=list.map(p=>{
+   const species=p.f.split(',').map(x=>x.trim());
+   const recommendations=species.map(sp=>'<li><b>'+esc(sp)+':</b> '+esc(bait[norm(sp)]||'Підбирайте насадку за сезоном і місцевими умовами; почніть із невеликої кількості прикормки.')+'</li>').join('');
+   return '<article class="fish-card"><h3>'+esc(p.n)+'</h3><p><b>Тип водойми:</b> '+esc(p.t)+'</p><p><b>На яку рибу варто розраховувати:</b> '+esc(p.f)+'</p><p><b>Що спробувати:</b></p><ul>'+recommendations+'</ul><p>'+esc(p.d)+'</p><p><b>Найбільший підтверджений улов:</b> Наразі не знайдено надійного відкритого підтвердження конкретного рекорду саме для цієї водойми. Не буду вигадувати вагу чи ім’я рибалки.</p><p><a href="https://www.openstreetmap.org/search?query='+encodeURIComponent(p.q)+'" target="_blank" rel="noopener">📍 Знайти водойму на карті ↗</a></p></article>';
+  }).join('');
+  document.getElementById('rvPlaces').innerHTML=html||'<p>Нічого не знайдено. Спробуйте назву водойми, населений пункт або назву риби, наприклад «Горинь», «Млинів», «щука» чи «короп».</p>';
  }
- document.getElementById('rvType').addEventListener('change',draw);document.getElementById('rvSearch').addEventListener('input',draw);draw();
+ document.getElementById('rvType').addEventListener('change',draw);
+ document.getElementById('rvSearch').addEventListener('input',draw);
+ draw();
 })();
 </script>
 
