@@ -251,7 +251,7 @@ document.getElementById('recordsList').innerHTML=
 <script id="all-fish-forecast">
 (function(){
  const host=document.getElementById('forecast');if(!host)return;
- const forecast=document.createElement('div');forecast.className='card';forecast.innerHTML='<h2>🎯 Кльов усіх видів риб</h2><p class="small">Погодні умови враховуються для найближчих 16 днів. На 30 днів — сезонна оцінка. Це орієнтир, не гарантія улову.</p><div id="allFishRange"><button data-n="1" class="active">1 день</button><button data-n="3">3 дні</button><button data-n="7">7 днів</button><button data-n="30">30 днів</button></div><div id="allFishForecast">Завантаження погодних даних…</div><p id="allFishUpdated" class="small"></p>';
+ const forecast=document.createElement('div');forecast.className='card';forecast.innerHTML='<h2>🎯 Кльов усіх видів риб</h2><p class="small">Періоди розрахунку: 1, 3, 7 або 30 днів. Погодні дані доступні до 16 днів; для решти 30-денного періоду — сезонна оцінка. Це орієнтир, не гарантія улову.</p><div id="allFishRange"><button data-n="1" class="active">1 день</button><button data-n="3">3 дні</button><button data-n="7">7 днів</button><button data-n="30">30 днів</button></div><div id="allFishForecast">Завантаження погодних даних…</div><p id="allFishUpdated" class="small"></p>';
  host.insertBefore(forecast,host.children[1]||null);
  let period=1,weather=null;
  const species=[
@@ -279,10 +279,10 @@ document.getElementById('recordsList').innerHTML=
    const d=dateAt(day),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
    const ix=weather?.daily?.time?.indexOf(key)??-1;
    const w=ix>=0?{temperature_2m_min:weather.daily.temperature_2m_min[ix],temperature_2m_max:weather.daily.temperature_2m_max[ix],wind_speed_10m_max:weather.daily.wind_speed_10m_max[ix],precipitation_probability_max:weather.daily.precipitation_probability_max?.[ix]??0}:null;
-   const sorted=species.map(x=>({name:x[0],n:rate(x,d,period<=7?w:null),protected:protectedNames.includes(x[0])})).sort((a,b)=>b.n-a.n);
+   const sorted=species.map(x=>({name:x[0],n:rate(x,d,w),protected:protectedNames.includes(x[0])})).sort((a,b)=>b.n-a.n);
    html+='<div class="atlas-card"><b>'+d.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'})+'</b>';
-   if(w)html+='<p class="small">'+Math.round(w.temperature_2m_min)+'…'+Math.round(w.temperature_2m_max)+'°C · вітер '+Math.round(w.wind_speed_10m_max)+' км/год · опади '+w.precipitation_probability_max+'%</p>';
-   else html+='<p class="small">'+(period===30?'Сезонна оцінка, без довгострокового прогнозу погоди':'Погодні дані на цей день недоступні; сезонна оцінка')+'</p>';
+   if(w)html+='<p class="small">'+Math.round(w.temperature_2m_min)+'…'+Math.round(w.temperature_2m_max)+'°C · вітер '+Math.round(w.wind_speed_10m_max)+' км/год · опади '+w.precipitation_probability_max+'% · з урахуванням погоди</p>';
+   else html+='<p class="small">'+(period===30?'Сезонна оцінка: довгострокова погода на цей день недоступна':'Погодні дані на цей день недоступні; сезонна оцінка')+'</p>';
    html+=sorted.map(x=>'<div class="af-row"><span>'+x.name+(x.protected?' <small>⚠ охоронний вид</small>':'')+'</span><span class="af-score">'+label(x.n)+' · '+x.n+'/5</span></div>').join('');
    html+='</div>';
   }
