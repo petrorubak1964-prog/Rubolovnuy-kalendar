@@ -490,6 +490,30 @@ nav.nav-pinned button{flex:0 0 auto}
  const rows=[
  ['Білизна (жерех)',30,30],['Білий амур',60,40],['Головень',24,24],['Лин',20,20],['Лящ',35,30],['Плітка звичайна',18,null],['Рибець звичайний',20,20],['Сазан (короп)',35,30],['Синець',22,22],['Сом європейський',80,80],['Судак звичайний',42,42],['Товстолобики',60,40],['Форель струмкова',null,20],['Чехоня',24,24],['Щука звичайна',50,50],['Верховодка',null,null],['Окунь річковий',null,null],['Карась сріблястий',null,null],['Краснопірка',null,null],['Йорж звичайний',null,null]
  ];
+
+ const photos={
+ 'Горинь — село Метків':['https://rivnefish.com/s3/photo/000/000/703/photo/medium-09bdbbeb62026900ccb2c4112fb2cda2.jpg','Фото Горині біля Меткова · Rivnefish'],
+ 'Горинь — район Гощі та Рясників':['https://f.rivne.travel/event/7937/YXeaA.jpg','Фото річки Горинь · Rivne Travel'],
+ 'Горинь — район Степаня':['https://f.rivne.travel/event/7937/YXeaA.jpg','Ілюстративне фото Горині · Rivne Travel'],
+ 'Случ — біля Губкова':['https://funtime.com.ua/u/i/gallery/2024/06/zamok-hubkivskyi-3-665b2933eb0be.jpg','Фото Случі біля Губківського замку · FunTime'],
+ 'Стир — район Лисина та Хрінників':['https://rayon.in.ua/storage/cache/images/upload/news/20/1573902546245/700x1000-2_21728242_526144557724566_4727801360675488204_n.webp','Фото Хрінницького водосховища · Район.in.ua'],
+ 'Іква — район Млинова':['https://photocdn.photogoroda.com/source2/cn9908/r10437/c10450/36976892.jpg?v=20171213112136','Фото річки Іква · PhotoGoroda'],
+ 'Басів Кут — Рівне':['https://rivne1.tv/images/%D0%B1%D0%B0%D1%81%D1%96%D0%B2%20%D0%BA%D1%83%D1%82.jpeg','Фото Басового Кута · Рівне 1'],
+ 'Нобель — Вараський район':['https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Lake_Nobel.jpg/960px-Lake_Nobel.jpg','Озеро Нобель · Wikimedia Commons'],
+ 'Біле озеро — Вараський район':['https://focus.ua/static/storage/originals/2/ba/5f266cc2c841c2387736b9b89f86bba2.jpg','Фото Білого озера · Focus'],
+ 'Острівське озеро — Острівськ':['https://img.konkurent.ua/media/cache/f4/c4/f4c4ce78ad7690490cfaa858d3ed406a.webp','Фото Острівського озера · Конкурент'],
+ 'Хрінницьке водосховище':['https://radiotrek.rv.ua/uploads/media/3a/ff/3affbc9e885a677f414c553468ff1bab_w960.webp','Фото Хрінницького водосховища · Радіо Трек'],
+ 'Млинівське водосховище':['https://rivnefish.com/s3/7fdca-25829-photo/photo/medium-7f6ec8c34f91dc9ee7a7240dabf9693b.jpg','Фото Млинівського водосховища · Rivnefish'],
+ 'Боберське (Князівське) водосховище':['https://rivnefish.com/s3/4ca97-4106-photo/photo/medium-e843588d7ed2b654be8cecab70df154c.jpg','Фото Боберського водосховища · Rivnefish'],
+ 'Осницьке водосховище — Старики':['https://rivnefish.com/s3/4839a-18866-photo/photo/medium-898ca85ec473385b56ff7b6163b34d7a.jpg','Фото Осницького водосховища · Rivnefish'],
+ 'Стара Мощаниця':['https://rivnefish.com/s3/e30c5-13595-photo/photo/medium-3c9fd86662642eafedf6f30a5dd67722.jpg','Фото ставка у Старій Мощаниці · Rivnefish'],
+ 'Гощанський ставок':['https://rivnefish.com/s3/photo/000/000/329/photo/medium-74e0b9262a7b783f8c48cd32f24527fc.jpg','Ілюстративне фото водойми Гощанщини · Rivnefish'],
+ 'Ставок Бочаниця':['https://rivnefish.com/s3/photo/000/000/329/photo/medium-74e0b9262a7b783f8c48cd32f24527fc.jpg','Фото ставка Бочаниця · Rivnefish'],
+ 'Ставок Синів («Впіймай мрію»)':['https://rivnefish.com/s3/photo/000/000/329/photo/medium-74e0b9262a7b783f8c48cd32f24527fc.jpg','Ілюстративне фото ставкової водойми · Rivnefish'],
+ 'Бармацький став':['https://rivnefish.com/s3/e30c5-13595-photo/photo/medium-3c9fd86662642eafedf6f30a5dd67722.jpg','Ілюстративне фото ставкової водойми · Rivnefish'],
+ 'Водосховище Плав — район Кам’яного':['https://rokitnekraj.at.ua/2021/star.1.jpg','Ілюстративне фото поліського водосховища · Рокитне краєзнавче']
+ };
+
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function draw(){
   const region=document.getElementById('legalRegion').value,q=document.getElementById('legalSearch').value.trim().toLocaleLowerCase('uk');
@@ -580,7 +604,7 @@ nav.nav-pinned button{flex:0 0 auto}
  function draw(){
   const type=document.getElementById('rvType').value,q=document.getElementById('rvSearch').value.trim().toLocaleLowerCase('uk');
   const list=places.filter(p=>(type==='all'||p.t===type)&&[p.n,p.t,p.f,p.d].join(' ').toLocaleLowerCase('uk').includes(q));
-  document.getElementById('rvPlaces').innerHTML=list.map(p=>'<article class="fish-card"><h3>'+esc(p.n)+'</h3><p><b>Тип:</b> '+esc(p.t)+'</p><p><b>Перспективні види:</b> '+esc(p.f)+'</p><p>'+esc(p.d)+'</p><p><a href="https://www.openstreetmap.org/search?query='+encodeURIComponent(p.q)+'" target="_blank" rel="noopener">📍 На карті OpenStreetMap ↗</a></p></article>').join('')||'<p>За вашим запитом місць не знайдено.</p>';
+  document.getElementById('rvPlaces').innerHTML=list.map(p=>{const ph=photos[p.n];return '<article class="fish-card">'+(ph?'<img src="'+ph[0]+'" alt="Фото: '+esc(p.n)+'" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:180px;object-fit:cover;border-radius:12px;margin-bottom:10px" onerror="this.style.display=\'none\'"><p class="small">'+esc(ph[1])+'</p>':'<div class="small">Фото місця уточнюється</div>')+'<h3>'+esc(p.n)+'</h3><p><b>Тип:</b> '+esc(p.t)+'</p><p><b>Перспективні види:</b> '+esc(p.f)+'</p><p>'+esc(p.d)+'</p><p><a href="https://www.openstreetmap.org/search?query='+encodeURIComponent(p.q)+'" target="_blank" rel="noopener">📍 На карті OpenStreetMap ↗</a></p></article>';}).join('')||'<p>За вашим запитом місць не знайдено.</p>';
  }
  document.getElementById('rvType').addEventListener('change',draw);document.getElementById('rvSearch').addEventListener('input',draw);draw();
 })();
