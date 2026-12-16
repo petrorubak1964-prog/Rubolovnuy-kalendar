@@ -161,6 +161,7 @@ window.addEventListener('load',()=>{weather();},{once:true});
 const nav=document.querySelector('nav');
 if(!nav||document.getElementById('fishAtlas'))return;
 const btn=document.createElement('button');btn.dataset.tab='fishAtlas';btn.textContent='🐟 Довідник риб';nav.insertBefore(btn,nav.querySelector('[data-tab="about"]'));
+btn.addEventListener('click',()=>{nav.querySelectorAll('button[data-tab]').forEach(x=>x.setAttribute('aria-current',x===btn?'page':'false'));document.querySelectorAll('main > .panel').forEach(p=>p.classList.toggle('active',p===section));section.scrollIntoView({behavior:'smooth',block:'start'});});
 const section=document.createElement('section');section.id='fishAtlas';section.className='panel';
 section.innerHTML='<div class="card"><h2>🐟 Прісноводні риби України</h2><p class="small">Довідник поширених, рідкісних і вселених видів. Для рідкісних видів показано охоронний статус — це не дозвіл на вилов.</p><input id="atlasSearch" placeholder="Пошук риби за назвою або водоймою"><div id="atlasGrid"></div></div><div class="card"><h2>🏆 Рекорди та трофеї</h2><div id="recordsList"></div><p class="small">Розрізняємо науково описані максимальні улови, підтверджені рекорди та повідомлення рибалок. Не всі аматорські трофеї є офіційними рекордами.</p></div><div class="card"><h2>📖 Історії про риб</h2><p class="small">Щодня відкривається інша історія з добірки. Це пізнавальні оповіді, а не свідчення конкретного реального улову.</p><div id="fishStory"></div></div>';
 document.querySelector('main').insertBefore(section,document.getElementById('about'));
@@ -249,10 +250,9 @@ document.getElementById('recordsList').innerHTML=
 </style>
 <script id="all-fish-forecast">
 (function(){
- const atlas=document.getElementById('fishAtlas');if(!atlas)return;
- const card=atlas.querySelector('.card');
+ const host=document.getElementById('forecast');if(!host)return;
  const forecast=document.createElement('div');forecast.className='card';forecast.innerHTML='<h2>🎯 Кльов усіх видів риб</h2><p class="small">Погодні умови враховуються для найближчих 16 днів. На 30 днів — сезонна оцінка. Це орієнтир, не гарантія улову.</p><div id="allFishRange"><button data-n="1" class="active">1 день</button><button data-n="3">3 дні</button><button data-n="7">7 днів</button><button data-n="30">30 днів</button></div><div id="allFishForecast">Завантаження погодних даних…</div><p id="allFishUpdated" class="small"></p>';
- atlas.insertBefore(forecast,card);
+ host.insertBefore(forecast,host.children[1]||null);
  let period=1,weather=null;
  const species=[
  ['Білизна (жерех)',[4,5,6,7,8,9,10]],['Бабець європейський',[4,5,6,7,8]],['Бистрянка звичайна',[4,5,6,7,8,9]],['Білий амур',[5,6,7,8,9]],['Верховодка',[4,5,6,7,8,9]],['В’юн звичайний',[4,5,6,7,8]],['В’язь',[3,4,5,6,9,10]],['Головень',[4,5,6,7,8,9,10]],['Гольян звичайний',[4,5,6,7,8]],['Йорж звичайний',[1,2,3,10,11,12]],['Карась золотий',[4,5,6,7,8]],['Карась сріблястий',[4,5,6,7,8,9]],['Короп (сазан)',[5,6,7,8,9]],['Краснопірка',[4,5,6,7,8,9]],['Лин',[5,6,7,8]],['Лящ',[4,5,6,7,8,9,10]],['Марена',[5,6,7,8,9]],['Минь річковий',[11,12,1,2,3]],['Окунь річковий',[3,4,5,6,7,8,9,10,11]],['Окунь сонячний',[5,6,7,8]],['Плітка',[3,4,5,6,7,8,9,10]],['Плоскирка (густера)',[4,5,6,7,8,9,10]],['Рибець',[4,5,6,7,8]],['Ротань-головешка',[4,5,6,7,8,9,10]],['Сом європейський',[5,6,7,8]],['Судак',[4,5,6,7,8,9,10]],['Товстолоб білий',[6,7,8]],['Товстолоб строкатий',[6,7,8]],['Чехоня',[5,6,7,8,9]],['Синець',[4,5,6,7,8,9]],['Стерлядь',[4,5,6,7]],['Осетер руський',[4,5,6,7]],['Білуга',[4,5,6,7]],['Севрюга',[4,5,6,7]],['Вугор європейський',[5,6,7,8]],['Форель струмкова',[3,4,5,9,10]],['Харіус європейський',[4,5,6,9,10]],['Головатиця (лосось дунайський)',[4,5,6,9,10]],['Підуст',[4,5,6,7,8,9]],['Пічкур',[4,5,6,7,8,9]],['Щука',[3,4,5,6,9,10,11]],['Клепець',[4,5,6,7,8]],['Чіп звичайний',[4,5,6,7,8]],['Берш',[4,5,6,7,8,9,10]]
@@ -379,7 +379,7 @@ document.getElementById('recordsList').innerHTML=
  };
  window.addEventListener('online',()=>add('INFO','Інтернет-з’єднання відновлено'));
  window.addEventListener('offline',()=>add('INFO','Інтернет-з’єднання втрачено'));
- b.addEventListener('click',update);update();
+ b.addEventListener('click',()=>{nav.querySelectorAll('button[data-tab]').forEach(x=>x.setAttribute('aria-current',x===b?'page':'false'));document.querySelectorAll('main > .panel').forEach(p=>p.classList.toggle('active',p===panel));panel.scrollIntoView({behavior:'smooth',block:'start'});update();});update();
 })();
 </script>
 
