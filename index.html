@@ -827,4 +827,77 @@ nav.nav-pinned button{flex:0 0 auto}
  draw();
 })();
 </script>
+
+<script id="icon-home-navigation-and-fish-guide-v1">
+(()=>{
+ const main=document.querySelector('main'); if(!main)return;
+ // Remove the two competing horizontal-menu wrappers that made navigation hard to discover.
+ const nav=document.querySelector('nav');
+ if(nav){
+   nav.remove();
+   document.querySelectorAll('.nav-shell,.nav-hint').forEach(x=>x.remove());
+ }
+ const panels=[...main.querySelectorAll('.panel')];
+ const labels={
+  today:['🌤️','Погода','Погода, тиск і умови на водоймі'],
+  calendar:['🗓️','Календар','Календар рибалки та вибір дати'],
+  forecast:['🎯','Кльов риби','Оцінка кльову за погодою та сезоном'],
+  fishGuide:['🐟','Довідник риб','Де водиться риба, сезон і наживка'],
+  stories:['📖','Історії','Риболовні пригоди та цікаві факти'],
+  diary:['📓','Щоденник','Ваші записи про улов'],
+  catchlog:['📒','Журнал улову','Вага, види риб і статистика'],
+  savedSpots:['📍','Мої місця','Збережені водойми та координати'],
+  partners:['🤝','Партнери','Рекламні пропозиції'],
+  about:['ℹ️','Про додаток','Можливості та правила користування']
+ };
+ const guide=document.createElement('section');guide.id='fishGuide';guide.className='panel';
+ guide.innerHTML='<div class="card"><h2>🐟 Довідник прісноводних риб України</h2><p class="small">Пошук за назвою. Для кожного виду — типові водойми, сезон, час активності та наживки. Реальна активність залежить від водойми, температури й місцевих правил.</p><label for="fishGuideSearch">Знайти рибу</label><input id="fishGuideSearch" type="search" placeholder="Наприклад, щука або короп"></div><div id="fishGuideList" class="detail-grid"></div>';
+ main.appendChild(guide);
+ const data=[
+ ['Щука','Річки, озера, водосховища та ставки по всій Україні; тримається біля очерету, затоплених дерев, трав’янистих заток і бровок.','Весна після нерестових обмежень та осінь; улітку — ранній ранок і вечір.','Спінінг, воблери, коливні й обертові блешні, силікон; живець — лише там, де це дозволено.','Березень–травень і вересень–листопад.'],
+ ['Окунь','Поширений у більшості річок, озер, водосховищ і ставків; молодь тримається зграй біля трави, великі особини — глибших брівок.','Від весни до осені; влітку часто активний на світанку та ввечері.','Мікроджиг, невеликий силікон, блешні, воблери; поплавцева снасть із черв’яком або опаришем.','Квітень–жовтень, особливо кінець літа й осінь.'],
+ ['Судак','Дніпро та його водосховища, великі річки й глибокі озера; любить тверде дно, руслові бровки та ями.','Ранній ранок, вечір і сутінки; у теплий сезон можливі нічні виходи.','Джиг, вузький силікон, поролонова рибка, воблери; добирайте вагу до течії та глибини.','Квітень–червень і вересень–жовтень.'],
+ ['Короп','Ставки, озера, водосховища й тихі затоки річок; шукайте прогріті ділянки, межі трави та ями.','Тепла пора року; ранки, вечори й теплі ночі.','Кукурудза, бойли, пелетс, горох, тісто; фідер або коропове оснащення з прикормкою.','Травень–вересень.'],
+ ['Карась','Ставки, заплавні озера, стариці та тихі затоки з мулистим дном і водною рослинністю.','Після прогрівання води; часто клює зранку та у другій половині дня.','Черв’як, опариш, мотиль (де дозволено), перловка, кукурудза, тісто; поплавцева вудка або легкий фідер.','Квітень–вересень.'],
+ ['Лящ','Великі річки, водосховища й глибокі озера; руслові ділянки, плеса, ями та рівне дно.','Світанок, вечір і ніч; у прохолодну пору може годуватися вдень.','Фідер, годівниця, опариш, черв’як, мотиль (де дозволено), кукурудза та комбіновані насадки.','Квітень–жовтень.'],
+ ['Сом','Великі річки, водосховища та глибокі озера; ями, корчі, виходи з глибини й ділянки зі слабкою течією.','Переважно тепла вода; вечір, ніч і світанок.','Міцне донне оснащення, черв’як, п’явка або інші дозволені наживки; снасть має відповідати умовам і правилам.','Травень–серпень.'],
+ ['Плітка','Майже всі річки, озера, водосховища та ставки; краї течії, затоки, ділянки біля рослинності.','Весна й осінь; улітку — ранок і день.','Опариш, черв’як, перловка, хліб, тісто; легка поплавцева вудка або фідер.','Березень–травень і вересень–жовтень.'],
+ ['Лин','Зарослі тихі ставки, озера, стариці та затоки з м’яким дном і густою водною рослинністю.','Після прогрівання води; ранній ранок і тихі вечори.','Черв’як, опариш, перловка, кукурудза; делікатна поплавцева снасть.','Травень–вересень.'],
+ ['Головень','Річки з течією, перекати, кам’янисті й піщані ділянки, навислі кущі та мости; поширений у багатьох басейнах України.','Весна–осінь; активний у теплі дні, часто на світанку та ввечері.','Невеликі воблери, блешні, жуки та інші поверхневі приманки; також хліб, комахи й черв’як.','Квітень–жовтень.'],
+ ['Краснопірка','Тихі прогріті озера, ставки, стариці й затоки з великою кількістю рослинності; часто тримається біля поверхні.','Тепла пора року, особливо ранок і вечір.','Опариш, хліб, тісто, кукурудза; легка поплавцева снасть, невеликі штучні приманки.','Травень–вересень.'],
+ ['Жерех','Великі річки й водосховища; перекати, коси, руслові бровки та місця, де хижак полює на малька.','Від весни до осені; часто активний уранці та ввечері.','Кастмастери, пількери, вузькі блешні, воблери й силікон, які можна вести швидко.','Квітень–жовтень.']
+ ];
+ const months=new Date().getMonth()+1;
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const renderGuide=()=>{
+  const q=(document.getElementById('fishGuideSearch')?.value||'').trim().toLocaleLowerCase('uk');
+  const rows=data.filter(x=>x[0].toLocaleLowerCase('uk').includes(q)||x.slice(1).join(' ').toLocaleLowerCase('uk').includes(q));
+  document.getElementById('fishGuideList').innerHTML=rows.map(x=>'<article class="fish-card"><h3>🐟 '+esc(x[0])+'</h3><p><b>Де водиться:</b> '+esc(x[1])+'</p><p><b>Коли ловити:</b> '+esc(x[2])+'</p><p><b>На що ловити:</b> '+esc(x[3])+'</p><p><b>Основний сезон:</b> '+esc(x[4])+'</p></article>').join('')||'<div class="card">За вашим запитом рибу не знайдено.</div>';
+ };
+ document.getElementById('fishGuideSearch').addEventListener('input',renderGuide);renderGuide();
+ // Replace legacy horizontal menu with one clear icon-based home screen.
+ const home=document.createElement('section');home.id='homeMenu';home.className='panel active';
+ home.innerHTML='<div class="card"><h2>Оберіть потрібний розділ</h2><p class="small">Натисніть на іконку — відкриється відповідний розділ. Щоб повернутися, натисніть «Головне меню».</p><div id="homeTiles" class="grid"></div></div>';
+ main.insertBefore(home,main.firstChild);
+ const tileBox=home.querySelector('#homeTiles');
+ function openPanel(id){
+  main.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
+  const back=document.getElementById('homeBack');if(back)back.hidden=id==='homeMenu';
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
+ const back=document.createElement('button');back.id='homeBack';back.type='button';back.textContent='⌂ Головне меню';back.style.cssText='display:block;width:100%;margin:10px 0;background:#ffd52a;color:#17324d;border:2px solid #e8bf18;font-size:16px';
+ back.addEventListener('click',()=>openPanel('homeMenu'));
+ home.insertAdjacentElement('afterend',back);
+ panels.concat([guide]).forEach(p=>{
+  if(!p.id||p.id==='homeMenu')return;
+  const meta=labels[p.id]||['📚',p.querySelector('h2')?.textContent?.replace(/^[^A-Za-zА-Яа-яІіЇїЄєҐґ]+/,'')||'Інший розділ','Відкрити розділ'];
+  const b=document.createElement('button');b.type='button';b.style.cssText='background:#fff;color:#123553;border:1px solid #cbdced;border-radius:15px;min-height:112px;padding:13px;white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 3px 12px #1232';
+  b.innerHTML='<span style="font-size:30px;line-height:1.2">'+meta[0]+'</span><b>'+esc(meta[1])+'</b><small style="font-weight:400;color:#526b82">'+esc(meta[2])+'</small>';
+  b.addEventListener('click',()=>openPanel(p.id));tileBox.appendChild(b);
+ });
+ // Make every panel reachable, even if a future feature adds another section.
+ const seen=new Set([...tileBox.querySelectorAll('button')].map((_,i)=>i));
+ openPanel('homeMenu');
+})();
+</script>
 </body></html>
