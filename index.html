@@ -805,4 +805,23 @@ nav.nav-pinned button{flex:0 0 auto}
  render();updateArrow();
 })();
 </script>
+<script id="fishing-spots-v1">
+(()=>{
+ const nav=document.querySelector('nav'),main=document.querySelector('main');if(!nav||!main||document.getElementById('savedSpots'))return;
+ const btn=document.createElement('button');btn.type='button';btn.dataset.tab='savedSpots';btn.textContent='📍 Мої місця';nav.appendChild(btn);
+ const panel=document.createElement('section');panel.id='savedSpots';panel.className='panel';
+ panel.innerHTML='<div class="card"><h2>📍 Мої рибальські місця</h2><p class="small">Зберігайте улюблені водойми, координати та нотатки. Дані залишаються на цьому телефоні.</p><label>Назва місця<input id="spotName" maxlength="80" placeholder="Наприклад, річка Горинь" style="width:100%;padding:11px;margin:5px 0"></label><label>Координати або опис<input id="spotCoords" maxlength="120" placeholder="50.6199, 26.2516 або назва берега" style="width:100%;padding:11px;margin:5px 0"></label><button id="spotGps" type="button">📍 Визначити координати</button><label>Цільова риба<input id="spotFish" maxlength="60" placeholder="Щука, короп, окунь…" style="width:100%;padding:11px;margin:5px 0"></label><label>Нотатки<textarea id="spotNotes" maxlength="400" rows="2" placeholder="Під’їзд, глибина, берег, приманки…" style="width:100%;padding:11px;margin:5px 0"></textarea></label><button id="spotSave" type="button">Зберегти місце</button> <button id="spotExport" type="button">Експорт CSV</button><p id="spotStatus" class="small" role="status"></p></div><div class="card"><h2>Збережені водойми</h2><div id="spotList"></div></div>';
+ main.appendChild(panel);
+ const $=id=>document.getElementById(id),key='fishingSavedSpotsV1',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const read=()=>{try{const x=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}};
+ const write=x=>{try{localStorage.setItem(key,JSON.stringify(x));return true}catch(e){$('spotStatus').textContent='Не вдалося зберегти дані: перевірте пам’ять пристрою.';return false}};
+ function draw(){const a=read();$('spotList').innerHTML=a.map((x,i)=>'<article class="catch-entry"><b>'+esc(x.name)+'</b><p class="small">'+esc(x.coords)+'</p><p>Цільова риба: '+esc(x.fish||'Не вказано')+'</p><p>'+esc(x.notes)+'</p><button type="button" data-spot-del="'+i+'">Видалити</button></article>').join('')||'<p class="small">Поки немає збережених місць.</p>'}
+ btn.addEventListener('click',()=>{nav.querySelectorAll('button[data-tab]').forEach(b=>b.removeAttribute('aria-current'));btn.setAttribute('aria-current','page');main.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p===panel));panel.scrollIntoView({behavior:'smooth',block:'start'})});
+ $('spotGps').onclick=()=>{if(!navigator.geolocation){$('spotStatus').textContent='Геолокація недоступна в цьому середовищі.';return} $('spotStatus').textContent='Визначаємо координати…';navigator.geolocation.getCurrentPosition(p=>{$('spotCoords').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);$('spotStatus').textContent='Координати отримано.'},e=>{$('spotStatus').textContent='Не вдалося визначити місце. Перевірте дозвіл на геолокацію.'},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})};
+ $('spotSave').onclick=()=>{const name=$('spotName').value.trim();if(!name){$('spotStatus').textContent='Вкажіть назву водойми.';return}const a=read();a.push({name,coords:$('spotCoords').value.trim(),fish:$('spotFish').value.trim(),notes:$('spotNotes').value.trim(),created:new Date().toISOString()});if(write(a)){['spotName','spotCoords','spotFish','spotNotes'].forEach(id=>$(id).value='');$('spotStatus').textContent='Місце збережено.';draw()}};
+ $('spotList').onclick=e=>{const b=e.target.closest('[data-spot-del]');if(!b)return;if(!confirm('Видалити збережене місце?'))return;const a=read();a.splice(Number(b.dataset.spotDel),1);write(a);draw()};
+ $('spotExport').onclick=()=>{const rows=[['Назва','Координати','Цільова риба','Нотатки'],...read().map(x=>[x.name,x.coords,x.fish,x.notes])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='moji-rybalni-mistsia.csv';a.click();URL.revokeObjectURL(a.href)};
+ draw();
+})();
+</script>
 </body></html>
