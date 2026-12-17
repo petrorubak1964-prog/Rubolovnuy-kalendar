@@ -741,13 +741,15 @@ nav.nav-pinned button{flex:0 0 auto}
   <div class="catch-stats">
    <div class="metric">🎣 Усього записів<strong id="catchCount">0</strong></div>
    <div class="metric">🏆 Найбільший улов<strong id="catchRecord">—</strong></div>
+   <div class="metric">⚖️ Загальна вага<strong id="catchTotalWeight">0 кг</strong></div>
+   <div class="metric">🐟 Найчастіша риба<strong id="catchTopFish">—</strong></div>
   </div>
  </div>
  <div class="card">
   <h2>Додати улов</h2>
   <form id="catchlogForm">
    <label>Дата<input id="catchDate" type="date" required></label>
-   <label>Вид риби<select id="catchFish" required><option value="">Оберіть рибу</option><option>Щука</option><option>Окунь</option><option>Судак</option><option>Короп</option><option>Карась</option><option>Лящ</option><option>Сом</option><option>Плітка</option><option>Інша</option></select></label>
+   <label>Вид риби<select id="catchFish" required><option value="">Оберіть рибу</option><option>Щука</option><option>Окунь</option><option>Судак</option><option>Короп</option><option>Карась</option><option>Лящ</option><option>Сом</option><option>Плітка</option><option>Лин</option><option>Головень</option><option>Краснопірка</option><option>Жерех</option><option>Інша</option></select></label>
    <label>Вага, кг<input id="catchWeight" type="number" min="0" step="0.01" placeholder="Наприклад, 2.5"></label>
    <label>Довжина, см<input id="catchLength" type="number" min="0" step="1" placeholder="Необов'язково"></label>
    <label class="wide">Водойма / місце<input id="catchPlace" maxlength="100" placeholder="Річка, озеро, населений пункт"></label>
@@ -776,6 +778,11 @@ nav.nav-pinned button{flex:0 0 auto}
    $id('catchCount').textContent=rows.length;
    const best=rows.reduce((m,x)=>Math.max(m,Number(x.weight)||0),0);
    $id('catchRecord').textContent=best?best.toFixed(2)+' кг':'—';
+   const total=rows.reduce((sum,x)=>sum+(Number(x.weight)||0),0);
+   $id('catchTotalWeight').textContent=total.toFixed(2)+' кг';
+   const counts=rows.reduce((map,x)=>{map[x.fish]=(map[x.fish]||0)+1;return map},{});
+   const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+   $id('catchTopFish').textContent=top?top[0]+' ('+top[1]+')':'—';
    $id('catchEntries').innerHTML=rows.length?rows.map(x=>`<article class="catch-entry">
     <div class="catch-entry-head"><b>${esc(x.fish)} • ${esc(x.date)}</b><b>${x.weight?esc(x.weight)+' кг':''}</b></div>
     <p class="small">${[x.place,x.length?(x.length+' см'):'',x.bait].filter(Boolean).map(esc).join(' • ')}</p>
