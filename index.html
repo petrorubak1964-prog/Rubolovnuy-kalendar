@@ -56,7 +56,28 @@ footer{padding:28px 12px}
 .ad-slot b{color:#0755a6}.ad-slot small{display:block;color:#60758a;margin-top:5px}
 .catch-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}.catch-row{padding:10px 0;border-bottom:1px solid #dce7f2}
 @media(max-width:600px){.nav-shell{margin:0 -12px;padding:5px 8px}.nav-arrow{flex-basis:36px;width:36px}.nav-shell nav{margin:0;gap:7px}.nav-hint{padding-right:4px}}
-</style></head><body><header><div class="wrap"><h1>🎣 Риболовний календар</h1><p>Погода, тиск і підказки для рибалки 🇺🇦</p></div></header><div class="wrap"><nav><button data-tab="today" aria-current="page">Сьогодні</button><button data-tab="calendar">Календар</button><button data-tab="forecast">Кльов риби</button><button data-tab="stories">Історії</button><button data-tab="about">Про додаток</button></nav><main>
+</style>
+<style id="nav-discovery-v1">
+.nav-shell{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;background:var(--bg);padding:8px 0 2px;box-shadow:0 5px 10px #1231}
+.nav-shell nav{position:static;flex:1;min-width:0;max-width:100%;margin:0;padding:5px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#0755a6 #dce7f2;scroll-behavior:smooth;overscroll-behavior-x:contain;touch-action:pan-x}
+.nav-shell nav button{flex:0 0 auto}
+.nav-next{flex:0 0 44px;width:44px;height:46px;min-height:46px;padding:0;border:2px solid #ffd52a;border-radius:13px;background:#0755a6;color:#fff;font-size:25px;line-height:1;box-shadow:0 3px 10px #0755a655}
+.nav-next:focus-visible{outline:3px solid #ffd52a;outline-offset:2px}
+.nav-next[hidden],.nav-hint[hidden]{display:none}
+.nav-hint{font-size:12px;font-weight:700;color:#0755a6;text-align:right;padding:2px 52px 5px 0}
+#catchlogForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#catchlogForm .wide{grid-column:1/-1}
+#catchlogForm label{margin:0}
+#catchlogForm input,#catchlogForm select,#catchlogForm textarea{width:100%;padding:11px;border:1px solid #b9cce0;border-radius:10px;font:inherit;background:#fbfdff}
+.catch-entry{border:1px solid #dce7f2;border-radius:13px;padding:12px;margin:9px 0;background:#f8fbff}
+.catch-entry-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.catch-entry button{min-height:36px;padding:7px 10px;background:#eaf3fc;color:#0755a6;border:1px solid #bfd4e8}
+.catch-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.catch-stats .metric{min-height:auto}
+@media(max-width:420px){#catchlogForm{grid-template-columns:1fr}#catchlogForm .wide{grid-column:auto}.nav-next{flex-basis:42px;width:42px}}
+@media(prefers-reduced-motion:reduce){.nav-shell nav{scroll-behavior:auto}}
+</style>
+</head><body><header><div class="wrap"><h1>🎣 Риболовний календар</h1><p>Погода, тиск і підказки для рибалки 🇺🇦</p></div></header><div class="wrap"><nav><button data-tab="today" aria-current="page">Сьогодні</button><button data-tab="calendar">Календар</button><button data-tab="forecast">Кльов риби</button><button data-tab="stories">Історії</button><button data-tab="about">Про додаток</button></nav><main>
 <section id="today" class="panel active"><div class="card"><h2>Погода на місці риболовлі</h2><label for="place">Населений пункт або координати (широта, довгота)</label><input id="place" value="Rivne, Ukraine"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="weatherBtn">Оновити погоду</button><button id="locBtn" type="button" style="background:#eaf3fc;color:#0755a6;border:1px solid #bfd4e8">📍 Моє місце</button></div><p id="status" class="small" role="status">Завантаження…</p><div class="grid"><div class="metric">🌡️ Температура<strong id="temp">—</strong></div><div class="metric">🧭 Тиск<strong id="pressure">—</strong></div><div class="metric">💨 Вітер<strong id="wind">—</strong></div><div class="metric">🌧️ Опади<strong id="rain">—</strong></div></div><div id="nextDays" class="forecast-days" aria-live="polite"></div></div><div class="card"><h2>Сьогодні</h2><div class="grid"><div class="metric">🌙 Фаза Місяця<strong id="moon">—</strong></div><div class="metric">🎯 Загальна оцінка<strong id="overall">—</strong></div></div><p id="date"></p><p id="tip">Перевіряйте активність риби на світанку та перед заходом сонця.</p></div></section>
 <section id="calendar" class="panel"><div class="card"><h2>Календар рибалки</h2><label for="month">Оберіть місяць</label><input id="month" type="month"><div id="cal" class="day" style="margin-top:12px"></div><div id="dayDetail" class="day-detail" aria-live="polite">Оберіть день у календарі, щоб побачити підказку.</div><p class="small">Зірочки показують загальну сезонну активність, а не гарантію улову.</p></div></section>
 <section id="forecast" class="panel"><section id="biteLive" class="card"><h2>🎯 Розрахунок кльову за погодою</h2><p id="biteSummary" class="small">Очікування погодних даних…</p><div class="grid"><div class="metric">📉 Зміна тиску за 3 год<strong id="pressureTrend">—</strong></div><div class="metric">🌡️ Температура<strong id="tempFactor">—</strong></div><div class="metric">💨 Вітер<strong id="windFactor">—</strong></div><div class="metric">🌧️ Опади<strong id="rainFactor">—</strong></div></div><p class="small">Орієнтовна оцінка за сезоном і погодою, не гарантія улову.</p></section><div class="card"><h2>Прогноз кльову за видами риб</h2><p class="small">Довідкова сезонна оцінка для типових умов України.</p><div id="fish" class="detail-grid"></div></div><div class="card"><h2>Порада</h2><p>Високий — варто спробувати активну ловлю; середній — змінюйте місце та приманку; низький — риба може бути пасивною.</p></div></section>
@@ -688,4 +709,93 @@ nav.nav-pinned button{flex:0 0 auto}
  $('exportCatches').onclick=()=>{const rows=[['Дата','Водойма','Риба','Вага кг','Довжина см','Наживка','Нотатка'],...load().map(x=>[x.date,x.place,x.fish,x.weight,x.length,x.bait,x.note])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='miy-ulov.csv';a.click();URL.revokeObjectURL(a.href);};
  draw();
 })();
-</script></body></html>
+</script>
+<script id="nav-discovery-v1">
+(function(){
+ const nav=document.querySelector('nav'),main=document.querySelector('main');
+ if(!nav||!main)return;
+ // Make horizontal navigation discoverable without changing the approved colors or tabs.
+ const shell=document.createElement('div');shell.className='nav-shell';
+ nav.parentNode.insertBefore(shell,nav);shell.appendChild(nav);
+ const next=document.createElement('button');next.type='button';next.className='nav-next';next.id='navNext';next.textContent='→';next.setAttribute('aria-label','Показати наступні розділи меню');next.title='Показати наступні розділи';
+ shell.appendChild(next);
+ const hint=document.createElement('div');hint.className='nav-hint';hint.textContent='Гортайте меню або натисніть стрілку →';hint.setAttribute('aria-live','polite');shell.insertAdjacentElement('afterend',hint);
+ function updateArrow(){
+   const overflow=nav.scrollWidth>nav.clientWidth+3;
+   const more=nav.scrollLeft+nav.clientWidth<nav.scrollWidth-4;
+   next.hidden=!overflow||!more;hint.hidden=!overflow||!more;
+ }
+ next.addEventListener('click',()=>nav.scrollBy({left:Math.max(190,nav.clientWidth*.78),behavior:'smooth'}));
+ nav.addEventListener('scroll',updateArrow,{passive:true});
+ window.addEventListener('resize',updateArrow);
+ if('ResizeObserver'in window)new ResizeObserver(updateArrow).observe(nav);
+ updateArrow();
+ // Add an offline catch diary; entries stay on this device.
+ const tab=document.createElement('button');tab.type='button';tab.dataset.tab='catchlog';tab.textContent='📒 Щоденник улову';
+ nav.appendChild(tab);
+ const panel=document.createElement('section');panel.id='catchlog';panel.className='panel';
+ panel.innerHTML=`
+ <div class="card">
+  <h2>📒 Щоденник улову</h2>
+  <p class="small">Записуйте свої риболовлі. Записи зберігаються на цьому телефоні та доступні без інтернету.</p>
+  <div class="catch-stats">
+   <div class="metric">🎣 Усього записів<strong id="catchCount">0</strong></div>
+   <div class="metric">🏆 Найбільший улов<strong id="catchRecord">—</strong></div>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Додати улов</h2>
+  <form id="catchlogForm">
+   <label>Дата<input id="catchDate" type="date" required></label>
+   <label>Вид риби<select id="catchFish" required><option value="">Оберіть рибу</option><option>Щука</option><option>Окунь</option><option>Судак</option><option>Короп</option><option>Карась</option><option>Лящ</option><option>Сом</option><option>Плітка</option><option>Інша</option></select></label>
+   <label>Вага, кг<input id="catchWeight" type="number" min="0" step="0.01" placeholder="Наприклад, 2.5"></label>
+   <label>Довжина, см<input id="catchLength" type="number" min="0" step="1" placeholder="Необов'язково"></label>
+   <label class="wide">Водойма / місце<input id="catchPlace" maxlength="100" placeholder="Річка, озеро, населений пункт"></label>
+   <label class="wide">Наживка або приманка<input id="catchBait" maxlength="100" placeholder="Наприклад, силікон, черв'як"></label>
+   <label class="wide">Нотатки<textarea id="catchNotes" rows="2" maxlength="500" placeholder="Погода, час, умови риболовлі"></textarea></label>
+   <button class="wide" type="submit">Зберегти улов</button>
+  </form>
+  <p id="catchStatus" class="small" role="status"></p>
+ </div>
+ <div class="card"><h2>Мої записи</h2><div id="catchEntries" aria-live="polite"></div></div>`;
+ main.insertBefore(panel,document.getElementById('about'));
+ tab.addEventListener('click',()=>{
+   nav.querySelectorAll('button[data-tab]').forEach(b=>b.removeAttribute('aria-current'));
+   tab.setAttribute('aria-current','page');
+   main.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='catchlog'));
+   updateArrow();
+ });
+ const key='fishingCatchDiaryV1';
+ const $id=id=>document.getElementById(id);
+ const today=new Date();$id('catchDate').value=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function read(){try{const x=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+ function write(rows){try{localStorage.setItem(key,JSON.stringify(rows));return true}catch(e){$id('catchStatus').textContent='Не вдалося зберегти запис. Можливо, пам’ять телефону заповнена.';return false}}
+ function render(){
+   const rows=read().sort((a,b)=>b.date.localeCompare(a.date));
+   $id('catchCount').textContent=rows.length;
+   const best=rows.reduce((m,x)=>Math.max(m,Number(x.weight)||0),0);
+   $id('catchRecord').textContent=best?best.toFixed(2)+' кг':'—';
+   $id('catchEntries').innerHTML=rows.length?rows.map(x=>`<article class="catch-entry">
+    <div class="catch-entry-head"><b>${esc(x.fish)} • ${esc(x.date)}</b><b>${x.weight?esc(x.weight)+' кг':''}</b></div>
+    <p class="small">${[x.place,x.length?(x.length+' см'):'',x.bait].filter(Boolean).map(esc).join(' • ')}</p>
+    ${x.notes?'<p>'+esc(x.notes)+'</p>':''}
+    <button type="button" data-delete-catch="${esc(x.id)}" aria-label="Видалити запис">Видалити</button>
+   </article>`).join(''):'<p class="small">Записів поки немає. Додайте свій перший улов.</p>';
+ }
+ $id('catchlogForm').addEventListener('submit',e=>{
+   e.preventDefault();
+   const fish=$id('catchFish').value;if(!fish){$id('catchStatus').textContent='Оберіть вид риби.';return}
+   const row={id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),date:$id('catchDate').value,fish,weight:$id('catchWeight').value,length:$id('catchLength').value,place:$id('catchPlace').value.trim(),bait:$id('catchBait').value.trim(),notes:$id('catchNotes').value.trim()};
+   const rows=read();rows.push(row);
+   if(write(rows)){e.target.reset();$id('catchDate').value=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');$id('catchStatus').textContent='Улов збережено на цьому телефоні.';render()}
+ });
+ $id('catchEntries').addEventListener('click',e=>{
+   const btn=e.target.closest('[data-delete-catch]');if(!btn)return;
+   if(!confirm('Видалити цей запис про улов?'))return;
+   write(read().filter(x=>x.id!==btn.dataset.deleteCatch));render();
+ });
+ render();updateArrow();
+})();
+</script>
+</body></html>
