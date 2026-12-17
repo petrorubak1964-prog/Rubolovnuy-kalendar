@@ -900,9 +900,24 @@ nav.nav-pinned button{flex:0 0 auto}
  home.innerHTML='<div class="card"><h2>Головне меню</h2><p class="small">Оберіть потрібний розділ. Кнопка «Головне меню» залишатиметься зверху під час перегляду розділу.</p><div id="homeTiles" class="grid"></div></div>';
  main.insertBefore(home,main.firstChild);
  const tileBox=home.querySelector('#homeTiles');
+ const forecast=document.getElementById('forecast');
+ const forecastCards=[...forecast.children];
+ const forecastMenu=document.createElement('div');forecastMenu.id='forecastSubmenu';forecastMenu.className='card';
+ forecastMenu.innerHTML='<h2>🎯 Кльов риби — підменю</h2><p class="small">Оберіть, який прогноз переглянути.</p><div class="grid"><button type="button" data-fsub="species">🐟 Прогноз за 20 видами риб</button><button type="button" data-fsub="weather">🌦️ Вплив погоди на кльов</button><button type="button" data-fsub="calendar">🗓️ Календар активності риб</button></div>';
+ forecast.insertBefore(forecastMenu,forecast.firstChild);
+ const forecastBack=document.createElement('button');forecastBack.type='button';forecastBack.id='forecastBack';forecastBack.textContent='← До підменю кльову';forecastBack.style.cssText='display:none;width:100%;margin:8px 0;background:#e8f3fc;color:#0755a6;border:1px solid #bfd4e8';
+ forecast.insertBefore(forecastBack,forecastMenu.nextSibling);
+ const showForecastSubmenu=()=>{forecastMenu.hidden=false;forecastBack.style.display='none';forecastCards.forEach(x=>x.hidden=true);};
+ const showForecastView=(which)=>{forecastMenu.hidden=true;forecastBack.style.display='block';forecastCards.forEach(x=>x.hidden=true);
+  if(which==='species'){const card=forecastCards.find(x=>x.querySelector('#fish'));if(card)card.hidden=false;}
+  if(which==='weather'){const live=forecastCards.find(x=>x.id==='biteLive');if(live)live.hidden=false;const advice=forecastCards.find(x=>x.textContent.includes('Високий — варто спробувати'));if(advice)advice.hidden=false;}
+ };
+ forecastMenu.querySelectorAll('[data-fsub]').forEach(b=>b.addEventListener('click',()=>{const which=b.dataset.fsub;if(which==='calendar'){openPanel('calendar');return;}showForecastView(which);window.scrollTo({top:0,behavior:'smooth'});}));
+ forecastBack.addEventListener('click',()=>{showForecastSubmenu();window.scrollTo({top:0,behavior:'smooth'});});
  function openPanel(id){
   main.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
   const back=document.getElementById('homeBack');if(back)back.hidden=id==='homeMenu';
+  if(id==='forecast')showForecastSubmenu();
   window.scrollTo({top:0,behavior:'smooth'});
  }
  const back=document.createElement('button');back.id='homeBack';back.type='button';back.textContent='⌂ Головне меню';back.style.cssText='display:block;position:sticky;top:0;z-index:30;width:100%;margin:8px 0 12px;background:#ffd52a;color:#17324d;border:2px solid #e8bf18;font-size:16px;box-shadow:0 3px 12px #1233';
