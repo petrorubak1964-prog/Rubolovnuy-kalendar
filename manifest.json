@@ -6,5 +6,13 @@
   "display": "standalone",
   "background_color": "#f2f7fc",
   "theme_color": "#0755a6",
-  "description": "Безкоштовний риболовний календар України"
+  "description": "Безкоштовний риболовний календар України",
+  "icons": [
+    {
+      "src": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg",
+      "sizes": "128x128",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
 }
