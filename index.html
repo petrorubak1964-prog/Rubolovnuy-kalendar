@@ -723,7 +723,7 @@ nav.nav-pinned button{flex:0 0 auto}
  function updateArrow(){
    const overflow=nav.scrollWidth>nav.clientWidth+3;
    const more=nav.scrollLeft+nav.clientWidth<nav.scrollWidth-4;
-   next.hidden=!overflow||!more;hint.hidden=!overflow||!more;
+   next.hidden=false;next.disabled=!more;next.setAttribute('aria-disabled',String(!more));hint.hidden=!overflow;
  }
  next.addEventListener('click',()=>nav.scrollBy({left:Math.max(190,nav.clientWidth*.78),behavior:'smooth'}));
  nav.addEventListener('scroll',updateArrow,{passive:true});
@@ -733,6 +733,8 @@ nav.nav-pinned button{flex:0 0 auto}
  // Add an offline catch diary; entries stay on this device.
  const tab=document.createElement('button');tab.type='button';tab.dataset.tab='catchlog';tab.textContent='📒 Щоденник улову';
  nav.appendChild(tab);
+ if('MutationObserver'in window)new MutationObserver(updateArrow).observe(nav,{childList:true});
+ updateArrow();
  const panel=document.createElement('section');panel.id='catchlog';panel.className='panel';
  panel.innerHTML=`
  <div class="card">
