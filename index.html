@@ -44,6 +44,18 @@ footer{padding:28px 12px}
 .forecast-day{background:#edf5ff;border-radius:12px;padding:11px;text-align:center}
 .forecast-day strong{display:block;color:#0755a6;font-size:19px}
 @media(max-width:480px){#cal button{min-height:44px;font-size:12px}.fish-card{padding:11px}}
+</style>
+<style id="accessible-nav-and-growth-v1">
+.nav-shell{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:5px;padding:5px 0}
+.nav-shell nav{position:static;min-width:0;flex:1;overflow-x:auto;overscroll-behavior-x:contain;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#0755a6 #e5eef8;padding:8px 2px 12px}
+.nav-shell nav::-webkit-scrollbar{height:5px}.nav-shell nav::-webkit-scrollbar-thumb{background:#0755a6;border-radius:8px}
+.nav-arrow{flex:0 0 38px;width:38px;height:42px;padding:0;border-radius:12px;background:#0755a6;color:#fff;font-size:22px;box-shadow:0 3px 9px #0755a633}
+.nav-hint{font-size:12px;color:#0755a6;font-weight:700;text-align:right;margin:-5px 3px 8px}
+.nav-arrow:disabled{opacity:.35}
+.ad-slot{border:1px dashed #9bb6d1;background:#f5f9ff;border-radius:14px;padding:14px;margin:12px 0}
+.ad-slot b{color:#0755a6}.ad-slot small{display:block;color:#60758a;margin-top:5px}
+.catch-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}.catch-row{padding:10px 0;border-bottom:1px solid #dce7f2}
+@media(max-width:600px){.nav-shell{margin:0 -12px;padding:5px 8px}.nav-arrow{flex-basis:36px;width:36px}.nav-shell nav{margin:0;gap:7px}.nav-hint{padding-right:4px}}
 </style></head><body><header><div class="wrap"><h1>🎣 Риболовний календар</h1><p>Погода, тиск і підказки для рибалки 🇺🇦</p></div></header><div class="wrap"><nav><button data-tab="today" aria-current="page">Сьогодні</button><button data-tab="calendar">Календар</button><button data-tab="forecast">Кльов риби</button><button data-tab="stories">Історії</button><button data-tab="about">Про додаток</button></nav><main>
 <section id="today" class="panel active"><div class="card"><h2>Погода на місці риболовлі</h2><label for="place">Населений пункт або координати (широта, довгота)</label><input id="place" value="Rivne, Ukraine"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="weatherBtn">Оновити погоду</button><button id="locBtn" type="button" style="background:#eaf3fc;color:#0755a6;border:1px solid #bfd4e8">📍 Моє місце</button></div><p id="status" class="small" role="status">Завантаження…</p><div class="grid"><div class="metric">🌡️ Температура<strong id="temp">—</strong></div><div class="metric">🧭 Тиск<strong id="pressure">—</strong></div><div class="metric">💨 Вітер<strong id="wind">—</strong></div><div class="metric">🌧️ Опади<strong id="rain">—</strong></div></div><div id="nextDays" class="forecast-days" aria-live="polite"></div></div><div class="card"><h2>Сьогодні</h2><div class="grid"><div class="metric">🌙 Фаза Місяця<strong id="moon">—</strong></div><div class="metric">🎯 Загальна оцінка<strong id="overall">—</strong></div></div><p id="date"></p><p id="tip">Перевіряйте активність риби на світанку та перед заходом сонця.</p></div></section>
 <section id="calendar" class="panel"><div class="card"><h2>Календар рибалки</h2><label for="month">Оберіть місяць</label><input id="month" type="month"><div id="cal" class="day" style="margin-top:12px"></div><div id="dayDetail" class="day-detail" aria-live="polite">Оберіть день у календарі, щоб побачити підказку.</div><p class="small">Зірочки показують загальну сезонну активність, а не гарантію улову.</p></div></section>
@@ -636,4 +648,44 @@ nav.nav-pinned button{flex:0 0 auto}
 })();
 </script>
 
-</body></html>
+
+<script id="accessibility-diary-ads-v1">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const nav=document.querySelector('nav');
+ if(!nav)return;
+ const shell=document.createElement('div');shell.className='nav-shell';
+ nav.parentNode.insertBefore(shell,nav);shell.append(nav);
+ const left=document.createElement('button'),right=document.createElement('button');
+ left.className=right.className='nav-arrow';left.type=right.type='button';
+ left.textContent='‹';right.textContent='›';left.setAttribute('aria-label','Попередні пункти меню');right.setAttribute('aria-label','Наступні пункти меню');
+ shell.insertBefore(left,nav);shell.append(right);
+ const hint=document.createElement('div');hint.className='nav-hint';hint.textContent='Гортайте меню або натискайте стрілку →';shell.after(hint);
+ const update=()=>{left.disabled=nav.scrollLeft<5;right.disabled=nav.scrollLeft+nav.clientWidth>=nav.scrollWidth-5;hint.textContent=right.disabled?'Усі розділи меню показані':'Є ще розділи — натисніть стрілку →';};
+ left.onclick=()=>nav.scrollBy({left:-Math.max(180,nav.clientWidth*.75),behavior:'smooth'});
+ right.onclick=()=>nav.scrollBy({left:Math.max(180,nav.clientWidth*.75),behavior:'smooth'});
+ nav.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);setTimeout(update,100);
+ const main=document.querySelector('main');
+ const addTab=(id,label)=>{const b=document.createElement('button');b.dataset.tab=id;b.textContent=label;nav.append(b);return b;};
+ const diaryBtn=addTab('diary','📓 Щоденник');
+ const partnersBtn=addTab('partners','🤝 Реклама');
+ const diary=document.createElement('section');diary.id='diary';diary.className='panel';
+ diary.innerHTML='<div class="card"><h2>📓 Мій щоденник улову</h2><p class="small">Записуйте улов. Дані зберігаються на цьому телефоні.</p><div class="catch-form"><div><label for="catchDate">Дата</label><input id="catchDate" type="date"></div><div><label for="catchPlace">Водойма</label><input id="catchPlace" placeholder="Наприклад, Горинь"></div><div><label for="catchFish">Риба</label><input id="catchFish" placeholder="Щука, карась…"></div><div><label for="catchWeight">Вага, кг</label><input id="catchWeight" type="number" min="0" step="0.01" placeholder="0.00"></div><div><label for="catchLength">Довжина, см</label><input id="catchLength" type="number" min="0" step="1" placeholder="см"></div><div><label for="catchBait">Приманка / наживка</label><input id="catchBait" placeholder="Силікон, черв’як…"></div></div><label for="catchNote">Нотатка</label><input id="catchNote" placeholder="Погода, час, особливості"><p><button id="saveCatch">Зберегти улов</button> <button id="exportCatches" type="button">Експорт CSV</button></p><p id="catchStatus" class="small" role="status"></p><div id="catchList"></div></div>';
+ const partners=document.createElement('section');partners.id='partners';partners.className='panel';
+ partners.innerHTML='<div class="card"><h2>🤝 Реклама та партнери</h2><div class="ad-slot"><b>Місце для реклами партнерів</b><small>Тут показуватимуться перевірені магазини рибальських товарів та спеціальні пропозиції.</small></div><p>Планується автоматична реклама Google AdMob і окремі платні інтеграції від магазинів. Реклама буде чітко позначена та не перекриватиме меню й основні функції.</p><p class="small">Рекламні блоки активуються лише після налаштування рекламних ідентифікаторів та політики конфіденційності. Зараз цей екран є підготовленим місцем, а не активною рекламою.</p></div>';
+ main.append(diary,partners);
+ const allPanels=[...document.querySelectorAll('.panel')];
+ const buttons=[...nav.querySelectorAll('button[data-tab]')];
+ function open(id){buttons.forEach(b=>{if(b.dataset.tab===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});allPanels.forEach(p=>p.classList.toggle('active',p.id===id));}
+ [diaryBtn,partnersBtn].forEach(b=>b.addEventListener('click',()=>open(b.dataset.tab)));
+ const key='fishingCatchLogV1';
+ const load=()=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []}};
+ const save=items=>localStorage.setItem(key,JSON.stringify(items));
+ function draw(){const items=load();$('catchList').innerHTML=items.length?items.slice().reverse().map((x,i)=>'<div class="catch-row"><b>'+x.fish+'</b> — '+x.date+'<br>'+[x.place,x.weight?x.weight+' кг':'',x.length?x.length+' см':'',x.bait].filter(Boolean).join(' • ')+'<br><small>'+x.note+'</small> <button data-del="'+(items.length-1-i)+'" style="background:#a83232;padding:6px 10px;min-height:34px">Видалити</button></div>').join(''):'<p class="small">Поки що записів немає. Додайте перший улов.</p>';};
+ $('catchDate').value=new Date().toISOString().slice(0,10);
+ $('saveCatch').onclick=()=>{const fish=$('catchFish').value.trim();if(!fish){$('catchStatus').textContent='Вкажіть назву риби.';return;}const items=load();items.push({date:$('catchDate').value,place:$('catchPlace').value.trim(),fish,weight:$('catchWeight').value,length:$('catchLength').value,bait:$('catchBait').value.trim(),note:$('catchNote').value.trim()});save(items);['catchPlace','catchFish','catchWeight','catchLength','catchBait','catchNote'].forEach(id=>$(id).value='');$('catchStatus').textContent='Улов збережено на цьому пристрої.';draw();};
+ $('catchList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const items=load();items.splice(Number(b.dataset.del),1);save(items);draw();};
+ $('exportCatches').onclick=()=>{const rows=[['Дата','Водойма','Риба','Вага кг','Довжина см','Наживка','Нотатка'],...load().map(x=>[x.date,x.place,x.fish,x.weight,x.length,x.bait,x.note])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='miy-ulov.csv';a.click();URL.revokeObjectURL(a.href);};
+ draw();
+})();
+</script></body></html>
