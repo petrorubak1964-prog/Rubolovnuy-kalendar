@@ -195,6 +195,7 @@ weather=async function(){
  await fetchLiveBite(lat,lon);
 };
 $('weatherBtn').onclick=weather;
+$('biteWeatherBtn')?.addEventListener('click',()=>{$('biteSummary').textContent='Оновлюю погоду для розрахунку кльову…';weather();});
 renderFishDetailed();
 // Initialisation after every feature module has been registered: the first page load
 // must calculate bite conditions too, not only a manual weather-button tap.
