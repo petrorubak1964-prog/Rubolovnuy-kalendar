@@ -582,6 +582,7 @@ nav.nav-pinned button{flex:0 0 auto}
 (function(){
  const nav=document.querySelector('nav'),main=document.querySelector('main');
  if(!nav||!main)return;
+ nav.setAttribute('aria-label','Основні розділи Риболовного календаря');
  const btn=document.createElement('button');btn.dataset.tab='rivnenskaFishing';btn.textContent='🗺️ Водойми Рівненщини';
  nav.insertBefore(btn,nav.querySelector('[data-tab="about"]'));
  const panel=document.createElement('section');panel.id='rivnenskaFishing';panel.className='panel';
