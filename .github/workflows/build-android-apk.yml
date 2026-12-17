@@ -41,6 +41,8 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets
           cp index.html manifest.json sw.js android/app/src/main/assets/
+          mkdir -p android/app/src/main/assets/android/app/src/main/res/mipmap-xxxhdpi
+          cp android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg android/app/src/main/assets/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg
 
       - name: Build installable debug APK
         working-directory: android
