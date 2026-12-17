@@ -37,6 +37,16 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Verify approved fishing app icon
+        run: |
+          test -f android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg
+          test -f android/app/src/main/res/mipmap-mdpi/ic_launcher.jpg
+          test -f android/app/src/main/res/mipmap-hdpi/ic_launcher.jpg
+          test -f android/app/src/main/res/mipmap-xhdpi/ic_launcher.jpg
+          test -f android/app/src/main/res/mipmap-xxhdpi/ic_launcher.jpg
+          echo "2f4a20af327c41234e0847d2a2529fb934c00383172e0ac2e5cfddbc4590eb5b  android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg" | sha256sum --check
+          grep -q 'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg' manifest.json
+
       - name: Package web app into Android assets
         run: |
           mkdir -p android/app/src/main/assets
