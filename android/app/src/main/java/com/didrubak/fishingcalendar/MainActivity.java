@@ -15,6 +15,7 @@ import androidx.webkit.WebViewAssetLoader;
 
 public class MainActivity extends Activity {
     private static final int LOCATION_REQUEST = 701;
+    private static final String APP_ORIGIN = "https://appassets.androidplatform.net";
     private WebView webView;
     private GeolocationPermissions.Callback pendingGeoCallback;
     private String pendingGeoOrigin;
@@ -40,9 +41,18 @@ public class MainActivity extends Activity {
         });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                // Only the bundled first-party app may request the device location.
+                // Never grant geolocation to an external page opened inside the WebView.
+                if (!APP_ORIGIN.equals(origin)) {
+                    callback.invoke(origin, false, false);
+                    return;
+                }
                 if (hasLocationPermission()) {
                     callback.invoke(origin, true, false);
                 } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    if (pendingGeoCallback != null) {
+                        pendingGeoCallback.invoke(pendingGeoOrigin, false, false);
+                    }
                     pendingGeoOrigin = origin;
                     pendingGeoCallback = callback;
                     requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_REQUEST);
@@ -75,6 +85,11 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (pendingGeoCallback != null) {
+            pendingGeoCallback.invoke(pendingGeoOrigin, false, false);
+            pendingGeoCallback = null;
+            pendingGeoOrigin = null;
+        }
         if (webView != null) { webView.destroy(); webView = null; }
         super.onDestroy();
     }
